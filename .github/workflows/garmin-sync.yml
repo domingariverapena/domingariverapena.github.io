@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: garmin-sync          # only one sync at a time
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -15,15 +19,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Pull runs from Garmin
+          node-version: 24
+      - name: Pull runs from Garmin into the calendar
         env:
           GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
         run: node scripts/garmin-sync.mjs
-      - name: Commit updated data
+      - name: Commit updated calendar
         run: |
           git config user.name "garmin-sync"
           git config user.email "actions@users.noreply.github.com"
-          git add data/runs.json
-          git diff --cached --quiet || git commit -m "Update runs from Garmin"
+          git add index.html data/runs.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update runs from Garmin"
+          git pull --rebase
           git push
