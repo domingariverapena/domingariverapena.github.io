@@ -144,6 +144,11 @@ function findReps(laps) {
   };
   while (trim("first")) {}
   while (trim("last")) {}
+  // A short pick-up or stride (a quarter of a typical rep or less) isn't one of the reps.
+  if (blocks.length >= 3) {
+    const typical = median(blocks.map((b) => b.m));
+    for (let i = blocks.length - 1; i >= 0; i--) if (blocks[i].m < typical * 0.25) blocks.splice(i, 1);
+  }
   if (!blocks.length) return null;
   // Strides at the end of an easy run aren't a workout.
   if (blocks.reduce((t, b) => t + b.m, 0) < 1000) return null;
