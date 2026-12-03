@@ -1,0 +1,10 @@
+{
+  "_how": "Corrections that always win over Garmin. One entry per date (YYYY-MM-DD). Only list the fields you want to change.",
+  "2026-12-02": {
+    "kind": "workout",
+    "title": "Mile repeats",
+    "dist": "4 x 1 mi",
+    "note": "4 x 1 mile repeats, averaging about 5:50 per mile.",
+    "pace": "5:50/mi"
+  }
+}
