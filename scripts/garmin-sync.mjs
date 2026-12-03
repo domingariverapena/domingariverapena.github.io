@@ -7,6 +7,8 @@ import { unzipSync } from "fflate";
 
 // Set to false to keep Garmin from adding a location to calendar days.
 const ADD_LOCATION = true;
+// The calendar shows runs from this day on. Older runs stay saved in data/workouts.json.
+const CALENDAR_START = "2026-09-30";
 
 const MI = 1609.344;
 
@@ -314,6 +316,7 @@ for (const [day, list] of byDay) {
 }
 
 // 5. Read the activity file for each run once, and remember the result in data/workouts.json.
+for (const day of [...garminDays.keys()]) if (day < CALENDAR_START) garminDays.delete(day);
 let cache = {};
 try { cache = JSON.parse(await readFile("data/workouts.json", "utf8")); } catch {}
 const PER_SYNC = 200; // new files read per sync; older history fills in over a few syncs
@@ -434,6 +437,7 @@ for (const [day, change] of Object.entries(edits)) {
 }
 
 data.runs = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+data.runs = data.runs.filter((r) => r.date >= CALENDAR_START);
 
 // One-time changes to the page so tiles with splits get the folded corner and flip over to show them.
 // Each is skipped once it has been applied.
