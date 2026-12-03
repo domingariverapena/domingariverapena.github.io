@@ -6662,15 +6662,27 @@
     f.style.left = rect.left + "px"; f.style.top = rect.top + "px"; f.style.width = rect.width + "px"; f.style.height = rect.height + "px";
     f.style.transform = "rotate(-3deg) scale(1.06)";
     document.body.append(f); c.classList.add("lifted"); document.body.classList.add("stk-dragging");
-    Object.assign(drag, { live: true, float: f, rect, sx: x, sy: y });
+    Object.assign(drag, { live: true, float: f, rect, sx: x, sy: y, px: x, py: y });
+    drag.raf = requestAnimationFrame(autoScroll);
+  }
+  /* Near the top or bottom of the screen, the page scrolls on its own, so the frame below the calendar is in reach. */
+  function autoScroll() {
+    if (!drag || !drag.live) return;
+    const edge = 120, top = header.offsetHeight + 40, y = drag.py, h = innerHeight;
+    let v = 0;
+    if (y > h - edge) v = Math.min(1, (y - (h - edge)) / edge);
+    else if (y < top + edge) v = -Math.min(1, (top + edge - y) / edge);
+    if (v) { scrollBy(0, Math.round(v * 26)); stkDrop.classList.toggle("over", overDrop(drag.px, drag.py)); }
+    drag.raf = requestAnimationFrame(autoScroll);
   }
   function moveTile(x, y) {
+    drag.px = x; drag.py = y;
     drag.float.style.transform = `translate(${x - drag.sx}px, ${y - drag.sy}px) rotate(-3deg) scale(1.06)`;
     stkDrop.classList.toggle("over", overDrop(x, y));
   }
   function endDrag(x, y, cancelled) {
     if (!drag) return;
-    clearTimeout(drag.hold);
+    clearTimeout(drag.hold); cancelAnimationFrame(drag.raf);
     const d = drag; drag = null;
     document.body.classList.remove("stk-dragging"); stkDrop.classList.remove("over");
     if (!d.live) return;
@@ -6682,7 +6694,8 @@
       d.cell.classList.remove("lifted");
       makeSticker(d.cell.dataset.k, f);
     } else {
-      f.style.transform = "translate(0px, 0px) rotate(0deg) scale(1)";
+      const now = d.cell.getBoundingClientRect();
+      f.style.transform = `translate(${now.left - d.rect.left}px, ${now.top - d.rect.top}px) rotate(0deg) scale(1)`;
       setTimeout(() => { f.remove(); d.cell.classList.remove("lifted"); }, reduce ? 0 : 550);
     }
   }
