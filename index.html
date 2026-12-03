@@ -320,8 +320,7 @@
   .cell[aria-pressed="true"]::before { outline: 2px solid var(--on-plum); outline-offset: -5px; }
   .cell.out { opacity: .32; }
   .cell .n { font-size: .95rem; line-height: 1; color: var(--ts, var(--ink-soft)); }
-  .cell.today .n { color: var(--t); font-weight: 500; }
-  .cell.today::after { content: ""; position: absolute; top: .72rem; left: 2.05rem; width: 6px; height: 6px; border-radius: 50%; background: var(--t); }
+  .cell.today::after { content: none; display: none; }
   button.cell { cursor: pointer; }
   .chip { margin-top: auto; padding: 0 0 0 .45rem; border-left: 2px solid color-mix(in srgb, var(--t) 55%, transparent); font-size: .85rem; line-height: 1.25; color: var(--t, var(--ink)); }
   .chip b { font-weight: 500; display: block; font-variant-numeric: tabular-nums; }
@@ -385,7 +384,7 @@
     .chip { padding-left: .3rem; font-size: .75rem; }
     .chip span { display: none; }
     .cell { padding: .4rem .3rem; aspect-ratio: .82 / 1; min-height: 3.6rem; }
-    .cell.today::after { left: 1.5rem; top: .48rem; }
+    .cell.today::after { display: none; }
     .cell .n { font-size: .78rem; }
     .wk { font-size: .78rem; }
     .wk small { display: none; }
@@ -456,6 +455,20 @@
   a.door:hover::after, a.door:focus-visible::after { width: 100%; }
   .door p { margin-bottom: .4rem !important; }
   .door .no { font-style: italic; font-size: .95rem; color: var(--on-plum-soft); }
+  /* Curiosity: a burgundy band for what I'm honing in on right now */
+  .page[data-route="log"] { overflow-x: clip; }
+  .ct-head { padding-bottom: 0; }
+  .ct-head::after { display: block; height: clamp(6rem, 20vh, 12rem); margin-top: clamp(3.5rem, 12vh, 7.5rem); }
+  .ct-now { position: relative; z-index: 1; width: 100vw; margin: clamp(2.5rem, 10vh, 6rem) 0 0 calc(50% - 50vw); background: var(--panel); color: var(--on-plum); padding: clamp(4.5rem, 11vw, 8rem) clamp(1.4rem, 7vw, 5rem); }
+  .ct-now-inner { max-width: 40rem; margin: 0 auto; }
+  .ct-now .kicker { margin: 0 0 clamp(2rem, 5vw, 3rem); }
+  .ct-now-month { margin: 0 0 .8rem; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--on-plum-soft); }
+  .ct-now h2 { font-weight: 400; font-size: clamp(2rem, 5.4vw, 2.9rem); line-height: 1.1; letter-spacing: -.005em; margin: 0 0 1.2rem; color: var(--on-plum); }
+  .ct-now-text { margin: 0; font-size: clamp(1.2rem, 2.4vw, 1.4rem); line-height: 1.6; color: var(--on-plum); }
+  .ct-now a { color: var(--on-plum); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--on-plum) 45%, transparent); }
+  .ct-now a:hover, .ct-now a:focus-visible { border-bottom-color: var(--on-plum); }
+  .ct-small { text-align: center; margin: clamp(5rem, 12vw, 8rem) 0 0; font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--ink-soft); }
+  .ct-small::after { content: ""; display: block; width: 1px; height: clamp(3rem, 8vw, 4.5rem); margin: clamp(1.5rem, 4vw, 2.2rem) auto 0; background: linear-gradient(var(--line), transparent); }
   .band .door h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.7rem, 3.4vw, 2.4rem); letter-spacing: -.01em; margin: 0; line-height: 1.1; }
   .band .door p { margin: 0; font-size: 1rem; font-style: italic; color: var(--on-plum-soft); max-width: none; }
   .door .go { margin-top: auto; flex: 0 0 1px; box-sizing: content-box; width: 1.2rem; height: 1px; background: var(--on-plum-soft); position: relative; transition: width .7s cubic-bezier(.2,.7,.2,1), background .5s; align-self: flex-start; }
@@ -641,6 +654,17 @@
         <h1>Curiosity</h1>
         <p>Notes on science, art and culture.</p>
       </div>
+      <section class="ct-now" aria-labelledby="ct-now-h">
+        <div class="ct-now-inner">
+          <p class="kicker reveal">Honing in on</p>
+          <div class="ct-now-item reveal" style="--d:.1s">
+            <p class="ct-now-month">December 2026</p>
+            <h2 id="ct-now-h">A book club</h2>
+            <p class="ct-now-text">This month I'm reading A Christmas Carol with the <a href="https://werenaissancewomen.substack.com/" target="_blank" rel="noopener">We, Renaissance Women</a> book club.</p>
+          </div>
+        </div>
+      </section>
+      <p class="ct-small">A little curious about</p>
       <div class="ct-finds">
         <article class="ct-find">
           <div class="ct-date ct-r">Nov 2026</div>
