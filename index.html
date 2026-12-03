@@ -311,8 +311,8 @@
   .tf-back .plan { margin: 0; font-size: 1.02rem; color: #5C3A40; }
   .tf-back .dash { width: 2.2rem; height: 2px; border-radius: 2px; background: var(--olive); margin: 1.3rem 0 1.1rem; }
   .tf-back { justify-content: center; }
-  .tf-back .splits { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.45rem); line-height: 1.5; font-style: italic; font-variant-numeric: tabular-nums; white-space: pre-line; }
-  .tf-back .felt + .splits { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid rgba(58,31,38,.18); }
+  .tf-back .splits { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.45rem); line-height: 1.5; font-style: italic; font-variant-numeric: tabular-nums; white-space: pre-line; text-align: center; }
+  .tf-back .felt + .splits { margin-top: 1.4rem; }
   .tf-back { overflow-y: auto; justify-content: safe center; }
   .tf-back .felt { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.45rem); line-height: 1.5; font-style: italic; }
   .tf-close { position: absolute; top: .8rem; right: 1rem; background: none; border: 0; font-size: 1.6rem; line-height: 1; color: #77625F; cursor: pointer; padding: .2rem .4rem; }
@@ -1849,7 +1849,8 @@
       "location": "Paris",
       "time": "10:25 AM",
       "miles": 13.21,
-      "pace": "7:44/mi"
+      "pace": "7:44/mi",
+      "splits": "13.21 miles total\nMile splits: 8:50, 8:27, 8:27, 8:19, 8:12, 7:52, 7:49, 7:38, 7:29, 7:19, 7:01, 6:55, 6:37"
     },
     {
       "date": "2023-03-09",
@@ -1871,12 +1872,15 @@
     },
     {
       "date": "2023-03-16",
-      "kind": "easy",
-      "title": "Easy run",
+      "kind": "workout",
+      "title": "800m, 600m, 400m",
       "location": "Kensington and Chelsea",
       "time": "2:17 PM",
       "miles": 3.85,
-      "pace": "7:39/mi"
+      "pace": "5:13/mi",
+      "dist": "800m, 600m, 400m",
+      "auto": true,
+      "splits": "3.85 miles total\n800m, 600m, 400m at 5:13/mi average.\nReps: 2:43, 1:57, 1:12"
     },
     {
       "date": "2023-03-20",
@@ -1898,12 +1902,15 @@
     },
     {
       "date": "2023-03-22",
-      "kind": "easy",
-      "title": "Easy run",
+      "kind": "workout",
+      "title": "4 x 800m",
       "location": "Madrid",
       "time": "4:08 PM",
       "miles": 4.97,
-      "pace": "7:27/mi"
+      "pace": "6:11/mi",
+      "dist": "4 x 800m",
+      "auto": true,
+      "splits": "4.97 miles total\n4 x 800m at 6:11/mi average.\nReps: 3:00, 3:00, 3:00, 3:00"
     },
     {
       "date": "2023-03-23",
@@ -1952,12 +1959,15 @@
     },
     {
       "date": "2023-03-30",
-      "kind": "easy",
-      "title": "Easy run",
+      "kind": "workout",
+      "title": "3 mi, 3 x 100m, 1K",
       "location": "Madrid",
       "time": "5:10 PM",
       "miles": 4.01,
-      "pace": "8:20/mi"
+      "pace": "8:17/mi",
+      "dist": "3 mi, 3 x 100m, 1K",
+      "auto": true,
+      "splits": "4.01 miles total\n3 mi, 3 x 100m, 1K at 8:17/mi average.\nReps: 24:29, 0:29, 0:28, 0:30, 4:54"
     },
     {
       "date": "2023-04-03",
@@ -1988,12 +1998,15 @@
     },
     {
       "date": "2023-04-07",
-      "kind": "easy",
-      "title": "Easy run",
+      "kind": "workout",
+      "title": "11 x 200m",
       "location": "",
       "time": "11:49 AM",
       "miles": 3.87,
-      "pace": "8:13/mi"
+      "pace": "4:48/mi",
+      "dist": "11 x 200m",
+      "auto": true,
+      "splits": "3.87 miles total\n11 x 200m at 4:48/mi average.\nReps: 0:37, 0:35, 0:35, 0:35, 0:35, 0:38, 0:36, 0:35, 0:36, 0:36, 0:37"
     },
     {
       "date": "2023-04-08",
@@ -2204,12 +2217,15 @@
     },
     {
       "date": "2023-06-07",
-      "kind": "easy",
-      "title": "Easy run",
+      "kind": "workout",
+      "title": "5 x 1200m",
       "location": "",
       "time": "9:43 AM",
       "miles": 6.93,
-      "pace": "7:00/mi"
+      "pace": "6:10/mi",
+      "dist": "5 x 1200m",
+      "auto": true,
+      "splits": "6.93 miles total\n5 x 1200m at 6:10/mi average.\nReps: 5:00, 5:00, 5:00, 5:00, 5:00"
     },
     {
       "date": "2023-06-08",
@@ -2716,7 +2732,7 @@
       "pace": "6:48/mi",
       "dist": "2 x 1 mi, 2 mi",
       "auto": true,
-      "splits": "2 x 1 mi, 2 mi at 6:48/mi average.\nReps: 6:21, 6:10, 7:20"
+      "splits": "6.88 miles total\n2 x 1 mi, 2 mi at 6:48/mi average.\nReps: 6:21, 6:10, 7:20"
     },
     {
       "date": "2023-09-13",
@@ -2744,7 +2760,7 @@
       "time": "8:42 AM",
       "miles": 10.58,
       "pace": "7:29/mi",
-      "splits": "Mile splits: 8:28, 7:54, 7:45, 7:41, 7:45, 7:12, 7:08, 6:53, 6:46, 6:37"
+      "splits": "10.58 miles total\nMile splits: 8:28, 7:54, 7:45, 7:41, 7:45, 7:12, 7:08, 6:53, 6:46, 6:37"
     },
     {
       "date": "2023-09-18",
@@ -2810,7 +2826,7 @@
       "pace": "5:46/mi",
       "dist": "1K, 2 x 800m, 500m, 400m, 2 x 200m",
       "auto": true,
-      "splits": "1K, 2 x 800m, 500m, 400m, 2 x 200m at 5:46/mi average.\nReps: 3:36, 2:59, 2:54, 1:39, 1:18, 0:44, 0:44"
+      "splits": "6.30 miles total\n1K, 2 x 800m, 500m, 400m, 2 x 200m at 5:46/mi average.\nReps: 3:36, 2:59, 2:54, 1:39, 1:18, 0:44, 0:44"
     },
     {
       "date": "2023-09-27",
@@ -2838,7 +2854,7 @@
       "time": "1:02 PM",
       "miles": 10.01,
       "pace": "7:14/mi",
-      "splits": "Mile splits: 7:38, 7:33, 7:25, 7:26, 7:23, 7:18, 7:15, 7:01, 6:55, 6:32"
+      "splits": "10.01 miles total\nMile splits: 7:38, 7:33, 7:25, 7:26, 7:23, 7:18, 7:15, 7:01, 6:55, 6:32"
     },
     {
       "date": "2023-10-01",
@@ -2929,7 +2945,7 @@
       "time": "12:21 PM",
       "miles": 11.01,
       "pace": "7:16/mi",
-      "splits": "Mile splits: 8:07, 7:36, 7:24, 7:27, 7:44, 7:35, 7:06, 6:57, 6:44, 6:52, 6:28"
+      "splits": "11.01 miles total\nMile splits: 8:07, 7:36, 7:24, 7:27, 7:44, 7:35, 7:06, 6:57, 6:44, 6:52, 6:28"
     },
     {
       "date": "2023-10-16",
@@ -3076,7 +3092,7 @@
       "pace": "7:42/mi",
       "dist": "5 x 1K, 1 mi",
       "auto": true,
-      "splits": "5 x 1K, 1 mi at 7:42/mi average.\nReps: 5:13, 4:58, 5:00, 5:03, 5:00, 7:16"
+      "splits": "4.54 miles total\n5 x 1K, 1 mi at 7:42/mi average.\nReps: 5:13, 4:58, 5:00, 5:03, 5:00, 7:16"
     },
     {
       "date": "2023-11-19",
@@ -3088,7 +3104,7 @@
       "pace": "7:39/mi",
       "dist": "4 x 1 mi",
       "auto": true,
-      "splits": "4 x 1 mi at 7:39/mi average.\nReps: 7:01, 7:10, 7:00, 8:00"
+      "splits": "4.00 miles total\n4 x 1 mi at 7:39/mi average.\nReps: 7:01, 7:10, 7:00, 8:00"
     },
     {
       "date": "2023-11-20",
@@ -3136,7 +3152,7 @@
       "pace": "7:43/mi",
       "dist": "5 x 1200m, 600m",
       "auto": true,
-      "splits": "5 x 1200m, 600m at 7:43/mi average.\nReps: 5:40, 6:01, 6:01, 6:00, 6:04, 2:46"
+      "splits": "4.51 miles total\n5 x 1200m, 600m at 7:43/mi average.\nReps: 5:40, 6:01, 6:01, 6:00, 6:04, 2:46"
     },
     {
       "date": "2023-11-25",
@@ -3319,7 +3335,7 @@
       "pace": "5:32/mi",
       "dist": "16 x 400m",
       "auto": true,
-      "splits": "16 x 400m at 5:32/mi average.\nReps: 1:28, 1:24, 1:27, 1:22, 1:27, 1:20, 1:23, 1:21, 1:25, 1:22, 1:26, 1:20, 1:24, 1:18, 1:24, 1:16"
+      "splits": "6.97 miles total\n16 x 400m at 5:32/mi average.\nReps: 1:28, 1:24, 1:27, 1:22, 1:27, 1:20, 1:23, 1:21, 1:25, 1:22, 1:26, 1:20, 1:24, 1:18, 1:24, 1:16"
     },
     {
       "date": "2023-12-21",
@@ -3340,7 +3356,7 @@
       "pace": "8:24/mi",
       "dist": "5 mi",
       "auto": true,
-      "splits": "5 mi at 8:24/mi."
+      "splits": "6.43 miles total\n5 mi at 8:24/mi."
     },
     {
       "date": "2023-12-23",
@@ -3388,7 +3404,7 @@
       "pace": "6:05/mi",
       "dist": "4 x 1200m",
       "auto": true,
-      "splits": "4 x 1200m at 6:05/mi average.\nReps: 5:00, 5:00, 5:00, 5:00"
+      "splits": "6.46 miles total\n4 x 1200m at 6:05/mi average.\nReps: 5:00, 5:00, 5:00, 5:00"
     },
     {
       "date": "2024-01-04",
@@ -3416,7 +3432,7 @@
       "time": "7:43 AM",
       "miles": 10.73,
       "pace": "8:05/mi",
-      "splits": "Mile splits: 8:36, 8:31, 8:38, 8:19, 8:16, 8:11, 8:03, 7:52, 7:20, 7:00"
+      "splits": "10.73 miles total\nMile splits: 8:36, 8:31, 8:38, 8:19, 8:16, 8:11, 8:03, 7:52, 7:20, 7:00"
     },
     {
       "date": "2024-01-08",
@@ -3480,7 +3496,7 @@
       "time": "7:01 AM",
       "miles": 5.16,
       "pace": "11:54/mi",
-      "splits": "24 x 35 sec at 7:25/mi average.\nReps: 0:39, 0:37, 0:40, 0:37, 0:35, 0:38, 0:36, 0:37, 0:36, 0:35, 0:36, 0:37, 0:37, 0:37, 0:37, 0:37, 0:37, 0:36, 0:37, 0:35, 0:36, 0:34, 0:36, 0:37"
+      "splits": "5.16 miles total\n24 x 35 sec at 7:25/mi average.\nReps: 0:39, 0:37, 0:40, 0:37, 0:35, 0:38, 0:36, 0:37, 0:36, 0:35, 0:36, 0:37, 0:37, 0:37, 0:37, 0:37, 0:37, 0:36, 0:37, 0:35, 0:36, 0:34, 0:36, 0:37"
     },
     {
       "date": "2024-01-21",
@@ -3490,7 +3506,7 @@
       "time": "8:40 AM",
       "miles": 10.49,
       "pace": "7:17/mi",
-      "splits": "Mile splits: 7:26, 7:17, 7:16, 7:06, 7:03, 7:06, 7:00, 7:18, 7:03, 6:58"
+      "splits": "10.49 miles total\nMile splits: 7:26, 7:17, 7:16, 7:06, 7:03, 7:06, 7:00, 7:18, 7:03, 6:58"
     },
     {
       "date": "2024-01-22",
@@ -3527,7 +3543,7 @@
       "time": "8:07 AM",
       "miles": 10.31,
       "pace": "7:28/mi",
-      "splits": "Included 16 x 400m at 5:33/mi.\nMile splits: 6:38, 7:11, 6:59, 6:37, 6:51"
+      "splits": "10.31 miles total\nIncluded 16 x 400m at 5:33/mi.\nMile splits: 6:38, 7:11, 6:59, 6:37, 6:51"
     },
     {
       "date": "2024-01-28",
@@ -3557,7 +3573,7 @@
       "pace": "5:52/mi",
       "dist": "2 x 400m, 2 x 150m",
       "auto": true,
-      "splits": "2 x 400m, 2 x 150m at 5:52/mi average.\nReps: 1:30, 1:29, 0:30, 0:30"
+      "splits": "8.39 miles total\n2 x 400m, 2 x 150m at 5:52/mi average.\nReps: 1:30, 1:29, 0:30, 0:30"
     },
     {
       "date": "2024-02-01",
@@ -3585,7 +3601,7 @@
       "time": "7:59 AM",
       "miles": 11.01,
       "pace": "7:38/mi",
-      "splits": "Mile splits: 8:07, 7:19, 7:33, 7:46, 8:05, 7:30, 7:40, 7:34, 7:45, 7:24, 7:11"
+      "splits": "11.01 miles total\nMile splits: 8:07, 7:19, 7:33, 7:46, 8:05, 7:30, 7:40, 7:34, 7:45, 7:24, 7:11"
     },
     {
       "date": "2024-02-05",
@@ -3604,7 +3620,7 @@
       "time": "7:03 AM",
       "miles": 10.23,
       "pace": "7:44/mi",
-      "splits": "Included 6 x 1K, 2 x 400m at 5:55/mi.\nMile splits: 6:36, 6:21, 6:41, 6:23, 8:56"
+      "splits": "10.23 miles total\nIncluded 6 x 1K, 2 x 400m at 5:55/mi.\nMile splits: 6:36, 6:21, 6:41, 6:23, 8:56"
     },
     {
       "date": "2024-02-08",
@@ -3652,7 +3668,7 @@
       "pace": "7:25/mi",
       "dist": "2 x (300m, 350m), 400m",
       "auto": true,
-      "splits": "2 x (300m, 350m), 400m at 7:25/mi average.\nReps: 1:29, 1:31, 1:27, 1:34, 1:51"
+      "splits": "7.38 miles total\n2 x (300m, 350m), 400m at 7:25/mi average.\nReps: 1:29, 1:31, 1:27, 1:34, 1:51"
     },
     {
       "date": "2024-02-15",
@@ -3673,7 +3689,7 @@
       "pace": "5:07/mi",
       "dist": "12 x 400m",
       "auto": true,
-      "splits": "12 x 400m at 5:07/mi average.\nReps: 1:18, 1:21, 1:17, 1:17, 1:19, 1:21, 1:15, 1:15, 1:14, 1:14, 1:16, 1:13"
+      "splits": "9.26 miles total\n12 x 400m at 5:07/mi average.\nReps: 1:18, 1:21, 1:17, 1:17, 1:19, 1:21, 1:15, 1:15, 1:14, 1:14, 1:16, 1:13"
     },
     {
       "date": "2024-02-18",
@@ -3694,7 +3710,7 @@
       "pace": "7:13/mi",
       "dist": "6.2 mi, 4 mi",
       "auto": true,
-      "splits": "6.2 mi, 4 mi at 7:13/mi average.\nReps: 6:57, 7:40"
+      "splits": "9.89 miles total\n6.2 mi, 4 mi at 7:13/mi average.\nReps: 6:57, 7:40"
     },
     {
       "date": "2024-02-23",
@@ -3742,7 +3758,7 @@
       "pace": "4:42/mi",
       "dist": "5 x 200m",
       "auto": true,
-      "splits": "5 x 200m at 4:42/mi average.\nReps: 0:36, 0:35, 0:35, 0:34, 0:36"
+      "splits": "6.01 miles total\n5 x 200m at 4:42/mi average.\nReps: 0:36, 0:35, 0:35, 0:34, 0:36"
     },
     {
       "date": "2024-03-09",
@@ -3763,7 +3779,7 @@
       "pace": "5:47/mi",
       "dist": "7 x 800m",
       "auto": true,
-      "splits": "7 x 800m at 5:47/mi average.\nReps: 3:00, 3:01, 3:00, 3:01, 3:01, 3:00, 3:01"
+      "splits": "8.74 miles total\n7 x 800m at 5:47/mi average.\nReps: 3:00, 3:01, 3:00, 3:01, 3:01, 3:00, 3:01"
     },
     {
       "date": "2024-03-14",
@@ -3784,7 +3800,7 @@
       "pace": "6:12/mi",
       "dist": "4 mi",
       "auto": true,
-      "splits": "4 mi at 6:12/mi."
+      "splits": "6.97 miles total\n4 mi at 6:12/mi."
     },
     {
       "date": "2024-03-21",
@@ -3812,7 +3828,7 @@
       "time": "7:03 AM",
       "miles": 10.1,
       "pace": "8:15/mi",
-      "splits": "Included 5 x (1K, 600m), 2 x 200m at 5:43/mi.\nMile splits: 8:15, 8:28, 6:42, 6:50, 7:07, 7:10, 7:14, 6:26, 8:35, 9:20"
+      "splits": "10.10 miles total\nIncluded 5 x (1K, 600m), 2 x 200m at 5:43/mi.\nMile splits: 8:15, 8:28, 6:42, 6:50, 7:07, 7:10, 7:14, 6:26, 8:35, 9:20"
     },
     {
       "date": "2024-03-29",
@@ -4193,7 +4209,7 @@
       "pace": "7:49/mi",
       "dist": "2.4 mi, 5K",
       "auto": true,
-      "splits": "2.4 mi, 5K at 7:49/mi average.\nReps: 7:55, 7:45"
+      "splits": "5.57 miles total\n2.4 mi, 5K at 7:49/mi average.\nReps: 7:55, 7:45"
     },
     {
       "date": "2024-07-06",
@@ -4457,7 +4473,7 @@
       "pace": "8:16/mi",
       "dist": "2 mi",
       "auto": true,
-      "splits": "2 mi at 8:16/mi."
+      "splits": "2.97 miles total\n2 mi at 8:16/mi."
     },
     {
       "date": "2024-10-10",
@@ -4568,7 +4584,7 @@
       "pace": "6:18/mi",
       "dist": "3 x 1200m",
       "auto": true,
-      "splits": "3 x 1200m at 6:18/mi average.\nReps: 5:01, 5:01, 5:02"
+      "splits": "5.76 miles total\n3 x 1200m at 6:18/mi average.\nReps: 5:01, 5:01, 5:02"
     },
     {
       "date": "2024-11-09",
@@ -4616,7 +4632,7 @@
       "pace": "8:26/mi",
       "dist": "2 mi",
       "auto": true,
-      "splits": "2 mi at 8:26/mi."
+      "splits": "4.20 miles total\n2 mi at 8:26/mi."
     },
     {
       "date": "2024-11-28",
@@ -4709,7 +4725,7 @@
       "pace": "5:52/mi",
       "dist": "4 x 300m",
       "auto": true,
-      "splits": "4 x 300m at 5:52/mi average.\nReps: 1:01, 1:00, 1:01, 1:00"
+      "splits": "5.52 miles total\n4 x 300m at 5:52/mi average.\nReps: 1:01, 1:00, 1:01, 1:00"
     },
     {
       "date": "2024-12-18",
@@ -4847,7 +4863,7 @@
       "pace": "6:26/mi",
       "dist": "2 x 1 mi",
       "auto": true,
-      "splits": "2 x 1 mi at 6:26/mi average.\nReps: 6:28, 6:24"
+      "splits": "5.57 miles total\n2 x 1 mi at 6:26/mi average.\nReps: 6:28, 6:24"
     },
     {
       "date": "2025-02-20",
@@ -4866,7 +4882,7 @@
       "time": "11:24 AM",
       "miles": 13.3,
       "pace": "7:51/mi",
-      "splits": "Included 500m, 1K, 500m at 6:18/mi.\nMile splits: 8:42, 7:34, 7:54, 8:02, 7:42, 7:35, 7:53, 7:38, 6:32, 7:35, 8:18"
+      "splits": "13.30 miles total\nIncluded 500m, 1K, 500m at 6:18/mi.\nMile splits: 8:42, 7:34, 7:54, 8:02, 7:42, 7:35, 7:53, 7:38, 6:32, 7:35, 8:18"
     },
     {
       "date": "2025-02-26",
@@ -4885,7 +4901,7 @@
       "time": "5:21 PM",
       "miles": 11.17,
       "pace": "7:45/mi",
-      "splits": "Included 2 mi tempo at 6:35/mi.\nMile splits: 8:24, 7:44, 7:44, 7:48, 7:47, 7:42, 8:05, 7:54, 6:44, 6:28, 9:00"
+      "splits": "11.17 miles total\nIncluded 2 mi tempo at 6:35/mi.\nMile splits: 8:24, 7:44, 7:44, 7:48, 7:47, 7:42, 8:05, 7:54, 6:44, 6:28, 9:00"
     },
     {
       "date": "2025-03-02",
@@ -4915,7 +4931,7 @@
       "pace": "5:38/mi",
       "dist": "3 x 400m, 2 x 200m",
       "auto": true,
-      "splits": "3 x 400m, 2 x 200m at 5:38/mi average.\nReps: 1:27, 1:26, 1:26, 0:35, 0:38"
+      "splits": "5.37 miles total\n3 x 400m, 2 x 200m at 5:38/mi average.\nReps: 1:27, 1:26, 1:26, 0:35, 0:38"
     },
     {
       "date": "2025-03-10",
@@ -4943,7 +4959,7 @@
       "time": "9:21 AM",
       "miles": 10.34,
       "pace": "7:20/mi",
-      "splits": "Mile splits: 8:39, 7:31, 7:46, 7:30, 7:34, 6:56, 6:55, 7:03, 6:38, 6:43"
+      "splits": "10.34 miles total\nMile splits: 8:39, 7:31, 7:46, 7:30, 7:34, 6:56, 6:55, 7:03, 6:38, 6:43"
     },
     {
       "date": "2025-03-18",
@@ -5063,7 +5079,7 @@
       "pace": "7:51/mi",
       "dist": "4 mi, 650m",
       "auto": true,
-      "splits": "4 mi, 650m at 7:51/mi average.\nReps: 28:48, 3:23"
+      "splits": "4.30 miles total\n4 mi, 650m at 7:51/mi average.\nReps: 28:48, 3:23"
     },
     {
       "date": "2025-05-09",
@@ -5156,7 +5172,7 @@
       "pace": "6:18/mi",
       "dist": "4 x 500m",
       "auto": true,
-      "splits": "4 x 500m at 6:18/mi average.\nReps: 2:00, 2:01, 1:59, 2:01"
+      "splits": "4.71 miles total\n4 x 500m at 6:18/mi average.\nReps: 2:00, 2:01, 1:59, 2:01"
     },
     {
       "date": "2025-06-25",
@@ -5195,7 +5211,7 @@
       "pace": "8:03/mi",
       "dist": "3 mi, 1 mi",
       "auto": true,
-      "splits": "3 mi, 1 mi at 8:03/mi average.\nReps: 8:04, 7:58"
+      "splits": "4.08 miles total\n3 mi, 1 mi at 8:03/mi average.\nReps: 8:04, 7:58"
     },
     {
       "date": "2025-07-20",
@@ -5216,7 +5232,7 @@
       "pace": "6:15/mi",
       "dist": "4 x 800m",
       "auto": true,
-      "splits": "4 x 800m at 6:15/mi average.\nReps: 3:00, 3:08, 3:04, 3:09"
+      "splits": "5.10 miles total\n4 x 800m at 6:15/mi average.\nReps: 3:00, 3:08, 3:04, 3:09"
     },
     {
       "date": "2025-07-28",
@@ -5244,7 +5260,7 @@
       "time": "7:01 PM",
       "miles": 3.23,
       "pace": "7:55/mi",
-      "splits": "4 x (400m, 200m) at 5:41/mi average.\nReps: 1:23, 0:41, 1:29, 0:42, 1:27, 0:43, 1:24, 0:40"
+      "splits": "3.23 miles total\n4 x (400m, 200m) at 5:41/mi average.\nReps: 1:23, 0:41, 1:29, 0:42, 1:27, 0:43, 1:24, 0:40"
     },
     {
       "date": "2025-08-09",
@@ -5310,7 +5326,7 @@
       "pace": "6:15/mi",
       "dist": "5 x 200m",
       "auto": true,
-      "splits": "5 x 200m at 6:15/mi average.\nReps: 0:50, 0:50, 0:48, 0:50, 0:47"
+      "splits": "5.85 miles total\n5 x 200m at 6:15/mi average.\nReps: 0:50, 0:50, 0:48, 0:50, 0:47"
     },
     {
       "date": "2025-09-07",
@@ -5374,7 +5390,7 @@
       "time": "9:42 AM",
       "miles": 10.66,
       "pace": "8:04/mi",
-      "splits": "Included 2 mi tempo at 6:46/mi.\nMile splits: 8:26, 8:07, 8:02, 8:15, 8:19, 6:46, 6:45, 8:56, 8:45, 8:30"
+      "splits": "10.66 miles total\nIncluded 2 mi tempo at 6:46/mi.\nMile splits: 8:26, 8:07, 8:02, 8:15, 8:19, 6:46, 6:45, 8:56, 8:45, 8:30"
     },
     {
       "date": "2026-03-14",
@@ -5384,7 +5400,7 @@
       "time": "11:31 AM",
       "miles": 12.01,
       "pace": "7:38/mi",
-      "splits": "Mile splits: 8:22, 8:22, 8:09, 7:42, 7:33, 7:32, 7:22, 7:19, 7:29, 7:18, 7:36, 6:59"
+      "splits": "12.01 miles total\nMile splits: 8:22, 8:22, 8:09, 7:42, 7:33, 7:32, 7:22, 7:19, 7:29, 7:18, 7:36, 6:59"
     },
     {
       "date": "2026-03-15",
@@ -5412,7 +5428,7 @@
       "time": "4:33 PM",
       "miles": 10.01,
       "pace": "7:36/mi",
-      "splits": "Mile splits: 8:46, 8:09, 6:56, 6:56, 7:53, 7:35, 6:45, 6:38, 8:26, 7:52"
+      "splits": "10.01 miles total\nMile splits: 8:46, 8:09, 6:56, 6:56, 7:53, 7:35, 6:45, 6:38, 8:26, 7:52"
     },
     {
       "date": "2026-03-28",
@@ -5422,7 +5438,7 @@
       "time": "9:05 AM",
       "miles": 14.22,
       "pace": "7:37/mi",
-      "splits": "Mile splits: 8:59, 8:12, 7:55, 8:09, 7:59, 6:52, 6:48, 7:31, 7:00, 6:45, 7:51, 6:57, 7:35, 7:59"
+      "splits": "14.22 miles total\nMile splits: 8:59, 8:12, 7:55, 8:09, 7:59, 6:52, 6:48, 7:31, 7:00, 6:45, 7:51, 6:57, 7:35, 7:59"
     },
     {
       "date": "2026-04-08",
@@ -5441,7 +5457,7 @@
       "time": "9:06 AM",
       "miles": 14.81,
       "pace": "7:39/mi",
-      "splits": "Mile splits: 8:17, 8:03, 7:13, 7:04, 6:49, 8:19, 8:35, 7:49, 8:24, 7:49, 6:41, 6:24, 6:39, 8:24"
+      "splits": "14.81 miles total\nMile splits: 8:17, 8:03, 7:13, 7:04, 6:49, 8:19, 8:35, 7:49, 8:24, 7:49, 6:41, 6:24, 6:39, 8:24"
     },
     {
       "date": "2026-04-18",
@@ -5469,7 +5485,7 @@
       "time": "9:05 AM",
       "miles": 15,
       "pace": "7:36/mi",
-      "splits": "Included 6.0 mi, 1 mi at 6:42/mi.\nMile splits: 8:25, 8:12, 8:04, 8:23, 7:28, 6:58, 6:41, 6:57, 6:35, 6:41, 8:22, 8:18, 6:43, 7:32"
+      "splits": "15.00 miles total\nIncluded 6.0 mi, 1 mi at 6:42/mi.\nMile splits: 8:25, 8:12, 8:04, 8:23, 7:28, 6:58, 6:41, 6:57, 6:35, 6:41, 8:22, 8:18, 6:43, 7:32"
     },
     {
       "date": "2026-04-29",
@@ -5481,7 +5497,7 @@
       "pace": "5:46/mi",
       "dist": "5 x 800m",
       "auto": true,
-      "splits": "5 x 800m at 5:46/mi average.\nReps: 3:03, 2:55, 2:53, 2:53, 2:38"
+      "splits": "5.87 miles total\n5 x 800m at 5:46/mi average.\nReps: 3:03, 2:55, 2:53, 2:53, 2:38"
     },
     {
       "date": "2026-05-02",
@@ -5491,7 +5507,7 @@
       "time": "9:06 AM",
       "miles": 11.27,
       "pace": "7:34/mi",
-      "splits": "Included 3 mi, 8.0 mi at 7:31/mi.\nMile splits: 8:07, 8:07, 8:00, 7:26, 6:44, 6:45, 6:46, 6:41, 8:06, 8:13, 8:19"
+      "splits": "11.27 miles total\nIncluded 3 mi, 8.0 mi at 7:31/mi.\nMile splits: 8:07, 8:07, 8:00, 7:26, 6:44, 6:45, 6:46, 6:41, 8:06, 8:13, 8:19"
     },
     {
       "date": "2026-05-14",
@@ -5521,7 +5537,7 @@
       "pace": "6:22/mi",
       "dist": "6 x 1K",
       "auto": true,
-      "splits": "6 x 1K at 6:22/mi average.\nReps: 3:41, 3:43, 3:45, 3:53, 3:56, 3:56"
+      "splits": "7.17 miles total\n6 x 1K at 6:22/mi average.\nReps: 3:41, 3:43, 3:45, 3:53, 3:56, 3:56"
     },
     {
       "date": "2026-08-05",
@@ -5533,7 +5549,7 @@
       "pace": "5:47/mi",
       "dist": "3 x (400m, 200m, 800m), 400m",
       "auto": true,
-      "splits": "3 x (400m, 200m, 800m), 400m at 5:47/mi average.\nReps: 1:24, 0:38, 2:59, 1:25, 0:37, 2:59, 1:23, 0:38, 3:00, 1:25"
+      "splits": "8.00 miles total\n3 x (400m, 200m, 800m), 400m at 5:47/mi average.\nReps: 1:24, 0:38, 2:59, 1:25, 0:37, 2:59, 1:23, 0:38, 3:00, 1:25"
     },
     {
       "date": "2026-08-07",
@@ -5563,7 +5579,7 @@
       "pace": "6:55/mi",
       "dist": "5 x 1K, 800m",
       "auto": true,
-      "splits": "5 x 1K, 800m at 6:55/mi average.\nReps: 4:04, 4:04, 3:55, 3:53, 4:06, 4:00"
+      "splits": "7.70 miles total\n5 x 1K, 800m at 6:55/mi average.\nReps: 4:04, 4:04, 3:55, 3:53, 4:06, 4:00"
     },
     {
       "date": "2026-08-29",
@@ -5573,7 +5589,7 @@
       "time": "11:58 AM",
       "miles": 10.25,
       "pace": "7:58/mi",
-      "splits": "Mile splits: 8:12, 8:04, 7:51, 8:04, 8:08, 8:11, 7:27, 7:19, 8:23, 8:15"
+      "splits": "10.25 miles total\nMile splits: 8:12, 8:04, 7:51, 8:04, 8:08, 8:11, 7:27, 7:19, 8:23, 8:15"
     },
     {
       "date": "2026-09-02",
@@ -5585,7 +5601,7 @@
       "pace": "6:13/mi",
       "dist": "9 x 200m, 1 mi, 8 x 200m",
       "auto": true,
-      "splits": "9 x 200m, 1 mi, 8 x 200m at 6:13/mi average.\nReps: 0:44, 0:47, 0:44, 0:42, 0:49, 0:42, 0:42, 0:42, 0:40, 6:27, 0:44, 0:42, 0:41, 0:43, 0:41, 0:39, 0:38, 0:38"
+      "splits": "5.34 miles total\n9 x 200m, 1 mi, 8 x 200m at 6:13/mi average.\nReps: 0:44, 0:47, 0:44, 0:42, 0:49, 0:42, 0:42, 0:42, 0:40, 6:27, 0:44, 0:42, 0:41, 0:43, 0:41, 0:39, 0:38, 0:38"
     },
     {
       "date": "2026-09-04",
@@ -5624,7 +5640,7 @@
       "pace": "6:41/mi",
       "dist": "5 x 1200m",
       "auto": true,
-      "splits": "5 x 1200m at 6:41/mi average.\nReps: 5:07, 5:00, 5:09, 5:01, 5:00"
+      "splits": "7.15 miles total\n5 x 1200m at 6:41/mi average.\nReps: 5:07, 5:00, 5:09, 5:01, 5:00"
     },
     {
       "date": "2026-09-22",
@@ -5645,7 +5661,7 @@
       "pace": "6:32/mi",
       "dist": "2K, 1 mi, 1200m, 800m, 400m",
       "auto": true,
-      "splits": "2K, 1 mi, 1200m, 800m, 400m at 6:32/mi average.\nReps: 8:34, 6:36, 4:48, 3:06, 1:28"
+      "splits": "7.08 miles total\n2K, 1 mi, 1200m, 800m, 400m at 6:32/mi average.\nReps: 8:34, 6:36, 4:48, 3:06, 1:28"
     },
     {
       "date": "2026-09-27",
@@ -5655,7 +5671,7 @@
       "time": "11:37 AM",
       "miles": 11.25,
       "pace": "7:36/mi",
-      "splits": "Mile splits: 7:22, 7:25, 7:29, 7:34, 7:31, 7:40, 7:29, 7:16, 7:18, 7:06"
+      "splits": "11.25 miles total\nMile splits: 7:22, 7:25, 7:29, 7:34, 7:31, 7:40, 7:29, 7:16, 7:18, 7:06"
     },
     {
       "date": "2026-09-30",
@@ -5696,7 +5712,7 @@
       "miles": 12.14,
       "pace": "7:25/mi",
       "reflection": "I say this once a week to myself during a run: I can't believe there's people out there that don't know what this feels like.",
-      "splits": "Mile splits: 8:23, 9:18, 8:18, 8:14, 8:02, 7:52, 7:10, 7:40, 7:31, 7:23, 7:19, 6:29"
+      "splits": "12.14 miles total\nMile splits: 8:23, 9:18, 8:18, 8:14, 8:02, 7:52, 7:10, 7:40, 7:31, 7:23, 7:19, 6:29"
     },
     {
       "date": "2026-10-04",
@@ -5839,7 +5855,7 @@
       "pace": "7:16/mi",
       "note": "11 miles with 2 x 3 mile pick-ups around 6:40 pace.",
       "reflection": "Saturday AM runs work for me. I feel strong and fit.",
-      "splits": "Mile splits: 8:16, 7:51, 6:55, 6:48, 6:58, 7:37, 7:50, 6:38, 6:32, 6:22"
+      "splits": "10.88 miles total\nMile splits: 8:16, 7:51, 6:55, 6:48, 6:58, 7:37, 7:50, 6:38, 6:32, 6:22"
     },
     {
       "date": "2026-10-19",
@@ -5900,7 +5916,7 @@
       "miles": 12.64,
       "pace": "7:00/mi",
       "reflection": "Felt so steady the whole way through. The fitness is really coming.",
-      "splits": "Mile splits: 7:50, 7:35, 7:20, 7:27, 7:12, 7:43, 6:55, 7:10, 7:04, 7:15, 6:55, 6:33"
+      "splits": "12.64 miles total\nMile splits: 7:50, 7:35, 7:20, 7:27, 7:12, 7:43, 6:55, 7:10, 7:04, 7:15, 6:55, 6:33"
     },
     {
       "date": "2026-10-25",
@@ -5971,7 +5987,7 @@
       "miles": 10.43,
       "pace": "7:00/mi",
       "reflection": "This sport never fails to make me feel the beauty of a healthy, fit body.",
-      "splits": "Mile splits: 8:13, 7:39, 7:19, 6:58, 7:04, 6:52, 6:43, 7:06, 6:53, 6:39"
+      "splits": "10.43 miles total\nMile splits: 8:13, 7:39, 7:19, 6:58, 7:04, 6:52, 6:43, 7:06, 6:53, 6:39"
     },
     {
       "date": "2026-11-01",
@@ -6003,7 +6019,7 @@
       "pace": "7:46/mi",
       "note": "2 x 400m, 4 miles at tempo, 2 x 400m.",
       "reflection": "Didn't feel all that fit today. I wanna refocus on high-volume intervals, how I trained at NYU to manage my high heart rate.",
-      "splits": "4 x 400m at 5:41/mi average.\nReps: 1:25, 1:26, 1:28, 1:24"
+      "splits": "7.01 miles total\n4 x 400m at 5:41/mi average.\nReps: 1:25, 1:26, 1:28, 1:24"
     },
     {
       "date": "2026-11-04",
@@ -6042,7 +6058,7 @@
       "dist": "2 x 3 mi on, 1 off",
       "pace": "7:08/mi",
       "note": "2 x 3 miles on with 1 mile off between.",
-      "splits": "Included 3 x 2 mi at 6:27/mi.\nMile splits: 7:48, 7:39, 6:43, 6:44, 7:59, 6:32, 6:14, 8:03, 6:17, 6:12, 7:50"
+      "splits": "11.66 miles total\nIncluded 3 x 2 mi at 6:27/mi.\nMile splits: 7:48, 7:39, 6:43, 6:44, 7:59, 6:32, 6:14, 8:03, 6:17, 6:12, 7:50"
     },
     {
       "date": "2026-11-08",
@@ -6114,7 +6130,7 @@
       "pace": "7:50/mi",
       "note": "Ran with Jon. Felt very bouncy and fit.",
       "reflection": "This one felt pretty effortless.",
-      "splits": "Mile splits: 8:05, 8:05, 7:56, 8:08, 8:26, 8:08, 8:17, 7:27, 7:31, 7:38, 8:14, 7:17, 7:09, 7:41"
+      "splits": "14.00 miles total\nMile splits: 8:05, 8:05, 7:56, 8:08, 8:26, 8:08, 8:17, 7:27, 7:31, 7:38, 8:14, 7:17, 7:09, 7:41"
     },
     {
       "date": "2026-11-15",
@@ -6153,7 +6169,7 @@
       "miles": 6.85,
       "dist": "5 x 2 min hills",
       "pace": "6:24/mi",
-      "splits": "5 x 500m at 6:24/mi average.\nReps: 1:59, 1:56, 1:58, 2:03, 2:08"
+      "splits": "6.85 miles total\n5 x 500m at 6:24/mi average.\nReps: 1:59, 1:56, 1:58, 2:03, 2:08"
     },
     {
       "date": "2026-11-19",
@@ -6181,7 +6197,7 @@
       "time": "2:42 PM",
       "miles": 11.15,
       "pace": "8:05/mi",
-      "splits": "Mile splits: 8:23, 8:28, 8:05, 8:02, 8:20, 8:29, 7:51, 7:29, 8:24, 8:09, 7:22"
+      "splits": "11.15 miles total\nMile splits: 8:23, 8:28, 8:05, 8:02, 8:20, 8:29, 7:51, 7:29, 8:24, 8:09, 7:22"
     },
     {
       "date": "2026-11-22",
@@ -6230,7 +6246,7 @@
       "dist": "16 x 400m",
       "pace": "5:30 avg",
       "note": "16 x 400m at 5:30 average.",
-      "splits": "17 x 400m at 5:40/mi average.\nReps: 1:28, 1:30, 1:29, 1:28, 1:28, 1:28, 1:26, 1:26, 1:26, 1:24, 1:23, 1:25, 1:25, 1:24, 1:21, 1:19, 1:18"
+      "splits": "8.14 miles total\n17 x 400m at 5:40/mi average.\nReps: 1:28, 1:30, 1:29, 1:28, 1:28, 1:28, 1:26, 1:26, 1:26, 1:24, 1:23, 1:25, 1:25, 1:24, 1:21, 1:19, 1:18"
     },
     {
       "date": "2026-11-28",
@@ -6249,7 +6265,7 @@
       "time": "8:24 AM",
       "miles": 15.48,
       "pace": "7:29/mi",
-      "splits": "Mile splits: 8:33, 8:29, 8:32, 7:02, 6:36, 6:38, 8:22, 6:29, 6:29, 6:26, 8:13, 7:47, 6:42, 7:29, 7:43"
+      "splits": "15.48 miles total\nMile splits: 8:33, 8:29, 8:32, 7:02, 6:36, 6:38, 8:22, 6:29, 6:29, 6:26, 8:13, 7:47, 6:42, 7:29, 7:43"
     },
     {
       "date": "2026-12-01",
@@ -6269,7 +6285,7 @@
       "miles": 7.03,
       "pace": "5:54/mi",
       "dist": "4 x 1 mi",
-      "splits": "4 x 1 mi at 5:54/mi average.\nReps: 6:09, 5:57, 5:49, 5:41"
+      "splits": "7.03 miles total\n4 x 1 mi at 5:54/mi average.\nReps: 6:09, 5:57, 5:49, 5:41"
     }
   ]
 }
@@ -6496,8 +6512,8 @@
   function flipOpen(tile, k) {
     if (flip) return;
     const r = runOn(k), d = parse(k), rect = tile.getBoundingClientRect();
-    const W = Math.min(440, innerWidth * .84), H = Math.min(Math.max(W * .7, 260), innerHeight * .7);
-    const x = (innerWidth - W) / 2, y = (innerHeight - H) / 2;
+    const W = Math.min(440, innerWidth * .84); let H = Math.min(Math.max(W * .7, 260), innerHeight * .7);
+    const x = (innerWidth - W) / 2; let y = (innerHeight - H) / 2;
     const st = tile.getAttribute("style").replace(/--(rx|ry)[^;]*;?/g, "");
     const rot = getComputedStyle(tile).getPropertyValue("--r") || "0deg";
     const scrim = document.createElement("div"); scrim.className = "tf-scrim";
@@ -6507,9 +6523,10 @@
     card.innerHTML = `<div class="tf-front"><div class="tf-mini" style="width:${rect.width}px;height:${rect.height}px;transform:scale(${W / rect.width}, ${H / rect.height})">${tile.innerHTML}</div></div>
       <div class="tf-back"><button class="tf-close" aria-label="Close">&times;</button>
         ${r.reflection ? `<p class="felt">${esc(r.reflection)}</p>` : ""}${r.splits ? `<p class="splits">${esc(r.splits)}</p>` : ""}</div>`;
-    const from = `translate(${rect.left + rect.width / 2 - (x + W / 2)}px, ${rect.top + rect.height / 2 - (y + H / 2)}px) scale(${rect.width / W}, ${rect.height / H}) rotate(${rot})`;
+    let from = `translate(${rect.left + rect.width / 2 - (x + W / 2)}px, ${rect.top + rect.height / 2 - (y + H / 2)}px) scale(${rect.width / W}, ${rect.height / H}) rotate(${rot})`;
     card.style.transform = from; card.style.transition = "none";
     document.body.append(scrim, card); tile.classList.add("flipping");
+    { const fit = Math.min(card.querySelector(".tf-back").scrollHeight, innerHeight * .88); if (fit > H) { H = fit; y = (innerHeight - H) / 2; card.style.top = y + "px"; card.style.height = H + "px"; from = `translate(${rect.left + rect.width / 2 - (x + W / 2)}px, ${rect.top + rect.height / 2 - (y + H / 2)}px) scale(${rect.width / W}, ${rect.height / H}) rotate(${rot})`; card.style.transform = from; } }
     card.getBoundingClientRect();
     card.style.transition = reduce ? "opacity .3s" : "";
     requestAnimationFrame(() => { scrim.classList.add("on"); card.classList.add("open"); card.style.transform = "translate(0px, 0px) scale(1, 1) rotate(0deg)"; });
