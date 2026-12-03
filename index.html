@@ -587,49 +587,37 @@
   .dcard .face img[src*="svg"] + .cname { display: none; }
   .dcard .face { box-shadow: 0 1px 2px rgba(46,36,39,.06), 0 26px 40px -26px rgba(30,28,28,.35); }
 
-  /* Run stickers: drag a day into the frame */
-  .stk { margin-top: clamp(5rem, 12vw, 7.5rem); }
-  .stk-kicker { display: flex; align-items: center; gap: .9rem; margin: 0; font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-soft); }
-  .stk-kicker::after { content: ""; width: 2.4rem; height: 1px; background: var(--olive); }
-  .stk-title { font-family: var(--script); font-weight: 400; font-size: clamp(3rem, 8vw, 4rem); line-height: 1.1; margin: .4rem 0 .2rem; color: var(--plum); }
-  .stk-lede { margin: 0 0 2.5rem; font-style: italic; color: var(--ink-soft); }
-  .stk-body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
-  .stk-drop { position: relative; aspect-ratio: 1 / 1; border-radius: 22px; background: var(--cream-deep); display: grid; place-items: center; transition: background-color .3s ease; }
-  .stk-drop::before { content: ""; position: absolute; inset: 14px; border-radius: 14px; border: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent); pointer-events: none; transition: border-color .3s ease, inset .4s var(--ease); }
-  body.stk-dragging .stk-drop::before { border-color: color-mix(in srgb, var(--plum) 70%, transparent); }
-  .stk-drop.over { background: color-mix(in srgb, var(--cream-deep) 92%, var(--plum)); }
-  .stk-drop.over::before { inset: 9px; border: 2px dashed var(--plum); }
-  .stk-drop[data-state="done"]::before { border-color: transparent; }
-  .stk-empty { display: flex; flex-direction: column; align-items: center; gap: 1.3rem; pointer-events: none; text-align: center; }
-  .stk-outline { width: 5.5rem; height: 5.2rem; border: 1.5px dashed color-mix(in srgb, var(--plum) 50%, transparent); border-radius: 3px; transform: rotate(-3deg); }
-  .stk-call { font-family: var(--script); font-size: clamp(2.2rem, 5vw, 2.9rem); line-height: 1.1; color: var(--plum); }
-  .stk-making { position: absolute; left: 0; right: 0; bottom: 16%; margin: 0; text-align: center; font-style: italic; color: var(--ink-soft); }
-  #stk-canvas { position: absolute; inset: 7%; width: 86%; height: 86%; border-radius: 12px; }
-  .stk-drop[data-state="done"] #stk-canvas { animation: cardin .8s var(--ease) both; }
-  .stk-drop[data-bg="check"] #stk-canvas, .stk-bgs [data-bg="check"] { background: repeating-conic-gradient(#E6DED3 0% 25%, #F2EDE6 0% 50%) 0 0 / 22px 22px; }
-  .stk-drop[data-bg="cream"] #stk-canvas, .stk-bgs [data-bg="cream"] { background: #F2EDE6; }
-  .stk-drop[data-bg="dark"] #stk-canvas, .stk-bgs [data-bg="dark"] { background: #2A2322; }
-  .stk-drop:not([data-state="done"]) #stk-canvas, .stk-drop:not([data-state="done"]) .stk-bgs { display: none; }
-  .stk-drop:not([data-state="empty"]) .stk-empty { display: none; }
-  .stk-drop:not([data-state="making"]) .stk-making { visibility: hidden; }
-  .stk-bgs { position: absolute; right: 1.1rem; bottom: .9rem; display: flex; gap: .45rem; }
-  .stk-bgs button { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1px solid var(--line); cursor: pointer; }
+  /* Run stickers: a small sticker on long runs and workouts, shown on hover */
+  .stk-btn { position: absolute; top: 6%; right: 6%; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; color: var(--t); opacity: 0; transform: scale(.7) rotate(-12deg); transition: opacity .35s ease, transform .5s cubic-bezier(.2,.9,.25,1.3), background-color .3s; cursor: pointer; }
+  .stk-btn svg { width: 18px; height: 18px; }
+  .cell:hover .stk-btn, .cell:focus-visible .stk-btn { opacity: .9; transform: none; }
+  .stk-btn:hover { opacity: 1 !important; background: color-mix(in srgb, var(--t) 16%, transparent); transform: scale(1.12) rotate(6deg) !important; }
+  @media (hover: none) { .stk-btn { display: none; } }
+  .stk-scrim { position: fixed; inset: 0; z-index: 60; background: rgba(46,22,28,0); transition: background .6s ease; }
+  .stk-scrim.on { background: rgba(46,22,28,.42); }
+  .stk-card { position: fixed; z-index: 61; left: 50%; top: 50%; width: min(28rem, 92vw); max-height: 94vh; overflow-y: auto; transform: translate(-50%, -50%); background: var(--paper); color: var(--ink); border-radius: 18px; padding: 1.6rem 1.8rem 1.7rem; box-shadow: 0 30px 60px -24px rgba(30,10,16,.5); animation: stkin .7s var(--ease) both; }
+  @keyframes stkin { from { opacity: 0; filter: blur(4px); transform: translate(-50%, calc(-50% + 14px)) scale(.97); } to { opacity: 1; filter: none; transform: translate(-50%, -50%); } }
+  .stk-card .when { margin: 0; font-style: italic; color: var(--ink-soft); font-size: .95rem; }
+  .stk-card h3 { font-family: var(--script); font-weight: 400; font-size: 2.6rem; line-height: 1.1; margin: 0 0 1rem; color: var(--plum); }
+  .stk-close { position: absolute; top: .7rem; right: .9rem; background: none; border: 0; font-size: 1.6rem; line-height: 1; color: var(--ink-soft); cursor: pointer; padding: .3rem .5rem; }
+  .stk-close:hover { color: var(--ink); }
+  .stk-stage { position: relative; width: min(100%, 46vh); margin: 0 auto; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; }
+  .stk-stage canvas { display: block; width: 100%; height: 100%; }
+  .stk-stage[data-bg="check"], .stk-bgs [data-bg="check"] { background: repeating-conic-gradient(#E6DED3 0% 25%, #F2EDE6 0% 50%) 0 0 / 20px 20px; }
+  .stk-stage[data-bg="cream"], .stk-bgs [data-bg="cream"] { background: #EAE3DA; }
+  .stk-stage[data-bg="dark"], .stk-bgs [data-bg="dark"] { background: #2A2322; }
+  .stk-making { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-style: italic; color: var(--ink-soft); transition: opacity .4s ease; }
+  .stk-stage.ready .stk-making { opacity: 0; }
+  .stk-stage canvas { opacity: 0; transition: opacity .6s ease; }
+  .stk-stage.ready canvas { opacity: 1; }
+  .stk-bgs { position: absolute; right: .6rem; bottom: .6rem; display: flex; gap: .35rem; }
+  .stk-bgs button { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid rgba(46,36,39,.25); cursor: pointer; }
   .stk-bgs button[aria-pressed="true"] { outline: 1.5px solid var(--ink); outline-offset: 2px; }
-  .stk-label { margin: 0; font-size: .85rem; font-style: italic; color: var(--ink-soft); }
-  .stk-side .stk-label ~ .stk-label { margin-top: 1.8rem; }
-  .stk-run { margin-top: .2rem; }
-  .stk-run h3 { font-family: var(--script); font-weight: 400; font-size: 2.6rem; line-height: 1.15; margin: 0; color: var(--plum); }
-  .stk-run p { margin: 0; font-style: italic; color: var(--ink-soft); }
-  .stk-run .stk-none { padding: .3rem 0 .7rem; border-bottom: 1px solid var(--line); color: var(--ink); }
-  .stk-clear { background: none; border: 0; border-bottom: 1px solid var(--plum); border-radius: 0; padding: 0; margin-top: .5rem; color: var(--plum); font-size: 1rem; cursor: pointer; }
-  .stk-opt { display: flex; align-items: center; gap: .75rem; min-height: 44px; border-bottom: 1px solid var(--line); cursor: pointer; }
-  .stk-opt input { width: 18px; height: 18px; margin: 0; accent-color: var(--plum); }
-  .stk-side .actions { margin-top: 2.2rem; }
-  .grid .cell[data-k] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-  .grid .cell.lifted { opacity: .3; }
-  .stk-float { position: fixed !important; z-index: 70; margin: 0; pointer-events: none; transition: none !important; filter: drop-shadow(0 18px 22px rgba(58,31,38,.3)); }
-  .stk-float.settle { transition: transform .55s var(--ease), opacity .5s ease !important; }
-  @media (max-width: 720px) { .stk-body { grid-template-columns: 1fr; } }
+  .stk-show { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; margin: 1rem 0 0; padding: 0; border: 0; }
+  .stk-show legend { width: 100%; padding: 0; font-size: .85rem; font-style: italic; color: var(--ink-soft); }
+  .stk-show label { display: flex; align-items: center; gap: .5rem; min-height: 40px; cursor: pointer; }
+  .stk-show input { width: 17px; height: 17px; margin: 0; accent-color: var(--plum); }
+  .stk-card .actions { margin-top: 1.1rem; }
 </style>
 </head>
 <body>
@@ -836,37 +824,6 @@
         <div class="grid" id="grid"></div>
       </div>
       <div class="detail" id="detail" aria-live="polite"><div id="detail-inner"></div></div>
-      <section class="stk reveal" aria-labelledby="stk-h">
-        <p class="stk-kicker">Stickers</p>
-        <h2 class="stk-title" id="stk-h">Cut it out</h2>
-        <p class="stk-lede">Drag a day from the calendar into the frame.</p>
-        <div class="stk-body">
-          <div class="stk-drop" id="stk-drop" data-state="empty" data-bg="check">
-            <div class="stk-empty"><span class="stk-outline" aria-hidden="true"></span><span class="stk-call">Drop a day here</span></div>
-            <p class="stk-making" aria-live="polite"></p>
-            <canvas id="stk-canvas" width="1080" height="1080" role="img" aria-label="Run sticker"></canvas>
-            <div class="stk-bgs" role="group" aria-label="Preview background">
-              <button type="button" data-bg="check" aria-pressed="true" aria-label="Preview on transparent check"></button>
-              <button type="button" data-bg="cream" aria-pressed="false" aria-label="Preview on cream"></button>
-              <button type="button" data-bg="dark" aria-pressed="false" aria-label="Preview on dark"></button>
-            </div>
-          </div>
-          <div class="stk-side">
-            <p class="stk-label">Run</p>
-            <div class="stk-run" id="stk-run"><p class="stk-none">Nothing yet.</p></div>
-            <p class="stk-label">Show</p>
-            <div>
-              <label class="stk-opt"><input type="checkbox" data-show="workout" checked> Workout</label>
-              <label class="stk-opt"><input type="checkbox" data-show="distance" checked> Distance</label>
-              <label class="stk-opt"><input type="checkbox" data-show="location" checked> Location</label>
-            </div>
-            <div class="actions">
-              <button type="button" class="btn" id="stk-save" disabled>Save PNG</button>
-              <button type="button" class="btn ghost" id="stk-share" disabled>Share to a story</button>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   </section>
 </main>
@@ -6534,7 +6491,7 @@
         const k = key(d), r = runOn(k), out = d.getMonth() !== view.getMonth();
         const cls = `cell${out ? " out" : ""}${k === key(today) ? " today" : ""}`;
         const label = `${DAYS[d.getDay()]} ${MONTHS[d.getMonth()]} ${d.getDate()}${r ? `: ${r.title}, ${r.miles} miles${r.reflection || r.splits ? ", has a check-in" : ""}` : ""}`;
-        const inside = `${r && (r.reflection || r.splits) ? `<span class="ref-mark" aria-hidden="true"></span>` : ""}<span class="n">${d.getDate()}</span>${r ? `<span class="chip ${esc(r.kind)}${d < today ? " done" : ""}"><b>${r.kind === "lift" ? "lift" : r.kind === "pt" ? "PT" : r.kind === "rest" ? "rest" : esc(r.dist || fmt(r.miles) + " mi")}</b>${WORKOUT[r.kind] ? `<span>${WORKOUT[r.kind]}</span>` : (r.kind === "long" || r.kind === "race") ? `<span>${esc(r.title)}</span>` : ""}</span>` : ""}`;
+        const inside = `${r && (r.reflection || r.splits) ? `<span class="ref-mark" aria-hidden="true"></span>` : ""}${!editing && canStick(r) ? `<span class="stk-btn" data-sticker title="Make a sticker" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-8.5-8.5"/><path d="M12 3.5c0 4.7 3.8 8.5 8.5 8.5"/><path d="M12 3.5c1.2 3.9 4.6 7.3 8.5 8.5"/></svg></span>` : ""}<span class="n">${d.getDate()}</span>${r ? `<span class="chip ${esc(r.kind)}${d < today ? " done" : ""}"><b>${r.kind === "lift" ? "lift" : r.kind === "pt" ? "PT" : r.kind === "rest" ? "rest" : esc(r.dist || fmt(r.miles) + " mi")}</b>${WORKOUT[r.kind] ? `<span>${WORKOUT[r.kind]}</span>` : (r.kind === "long" || r.kind === "race") ? `<span>${esc(r.title)}</span>` : ""}</span>` : ""}`;
         const clickable = (r || (editing && !out));
         const pos = picks.length;
         let ti = hashStr(k) % TILES.length;
@@ -6564,13 +6521,10 @@
   document.getElementById("prev").addEventListener("click", () => { animateGrid = true; view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); });
   document.getElementById("next").addEventListener("click", () => { animateGrid = true; view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); });
 
-  /* ---------- Stickers: drag a run tile into the frame ---------- */
-  const stkDrop = document.getElementById("stk-drop"), stkCanvas = document.getElementById("stk-canvas");
-  const stkRunEl = document.getElementById("stk-run"), stkMaking = stkDrop.querySelector(".stk-making");
-  const stkSave = document.getElementById("stk-save"), stkShare = document.getElementById("stk-share");
+  /* ---------- Stickers: long runs and workouts get a small sticker on hover; clicking it makes one ---------- */
+  const STICKER_KINDS = ["long", "workout", "track", "road", "threshold", "race"];
+  const canStick = r => !!r && STICKER_KINDS.includes(r.kind) && +r.miles > 0;
   const stkShow = { workout: true, distance: true, location: true };
-  let stkKey = null, stkTimer = 0, stkBlob = null, drag = null, justDragged = false;
-  const canStick = r => !!r && !["rest", "lift", "pt"].includes(r.kind) && +r.miles > 0;
 
   /* The sticker design. Everything it draws lives here, so the look can change without touching the rest. */
   function drawSticker(ctx, run, opt) {
@@ -6579,19 +6533,19 @@
     ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
     const d = parse(run.date);
     const items = [];
-    const text = (t, size, family, color, extra = {}) => items.push({ t, size, family, color, ...extra });
-    text(`${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`.toUpperCase(), 34, '500 {s}px "EB Garamond"', "#7C6D68", { track: 8, gap: 0 });
+    const text = (t, size, family, color, extra = {}) => items.push({ t, size, family, color, gap: 0, ...extra });
+    text(`${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`.toUpperCase(), 34, '500 {s}px "EB Garamond"', "#7C6D68", { track: 8 });
     text(run.title, 200, '{s}px "Pinyon Script"', "#6B3540", { gap: 40 });
     if (opt.workout && run.dist && run.dist !== run.title) text(run.dist, 62, 'italic {s}px "EB Garamond"', "#2E2427", { gap: 20 });
     const lower = [];
-    if (opt.distance) lower.push({ t: `${fmt(run.miles)} mi`, size: 104, family: '500 {s}px "EB Garamond"', color: "#2E2427", gap: 0 });
-    if (opt.location && run.location) lower.push({ t: run.location, size: 46, family: 'italic {s}px "EB Garamond"', color: "#7C6D68", gap: 14 });
-    if (lower.length) { items.push({ rule: true, gap: 44, size: 2 }); lower[0].gap = 44; items.push(...lower); }
+    if (opt.distance) lower.push({ t: `${fmt(run.miles)} mi`, size: 104, family: '500 {s}px "EB Garamond"', color: "#2E2427", gap: 44 });
+    if (opt.location && run.location) lower.push({ t: run.location, size: 46, family: 'italic {s}px "EB Garamond"', color: "#7C6D68", gap: lower.length ? 14 : 44 });
+    if (lower.length) { items.push({ rule: true, gap: 44, size: 2 }); items.push(...lower); }
     items.forEach(it => {
       if (it.rule) return;
       ctx.font = it.family.replace("{s}", it.size);
       const w = ctx.measureText(it.t).width + (it.track || 0) * it.t.length;
-      if (w > max) { it.size = Math.floor(it.size * max / w); }
+      if (w > max) it.size = Math.floor(it.size * max / w);
     });
     const total = items.reduce((h, it) => h + it.gap + it.size, 0);
     let y = (H - total) / 2;
@@ -6609,117 +6563,81 @@
   const stickerFonts = () => Promise.all(['200px "Pinyon Script"', '500 40px "EB Garamond"', 'italic 40px "EB Garamond"', '40px "EB Garamond"']
     .map(f => document.fonts.load(f))).catch(() => {});
 
-  function stkRender() {
-    const r = runOn(stkKey); if (!r) return;
-    drawSticker(stkCanvas.getContext("2d"), r, stkShow);
-    stkCanvas.setAttribute("aria-label", `Sticker: ${r.title}${r.dist ? ", " + r.dist : ""}, ${fmt(r.miles)} miles${r.location ? ", " + r.location : ""}`);
-    stkBlob = null; stkSave.disabled = stkShare.disabled = true;
-    stkCanvas.toBlob(b => { stkBlob = b; stkSave.disabled = stkShare.disabled = false; }, "image/png");
-  }
-  function stkClear() {
-    clearTimeout(stkTimer); stkKey = null; stkBlob = null;
-    stkDrop.dataset.state = "empty"; stkSave.disabled = stkShare.disabled = true;
-    stkRunEl.innerHTML = `<p class="stk-none">Nothing yet.</p>`;
-  }
-  async function makeSticker(k, float) {
-    clearTimeout(stkTimer);
+  let stk = null;
+  function openSticker(tile, k) {
+    if (stk || flip) return;
     const r = runOn(k), d = parse(k);
-    stkKey = k; stkDrop.dataset.state = "making";
-    stkMaking.textContent = `Cutting out ${r.title.toLowerCase()}…`;
-    stkRunEl.innerHTML = `<h3>${esc(r.title)}</h3><p>${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}${r.dist && r.dist !== r.title ? " · " + esc(r.dist) : ""}</p><button type="button" class="stk-clear">Clear</button>`;
-    stkRunEl.querySelector(".stk-clear").addEventListener("click", stkClear);
-    await Promise.all([stickerFonts(), new Promise(res => { stkTimer = setTimeout(res, reduce ? 0 : 1000); })]);
-    if (float) { float.style.opacity = "0"; setTimeout(() => float.remove(), 500); }
-    if (stkKey !== k) return;
-    stkDrop.dataset.state = "done";
-    stkRender();
+    const scrim = document.createElement("div"); scrim.className = "stk-scrim";
+    const card = document.createElement("div"); card.className = "stk-card";
+    card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true"); card.setAttribute("aria-labelledby", "stk-h");
+    card.innerHTML = `<button type="button" class="stk-close" aria-label="Close">&times;</button>
+      <p class="when">${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}</p>
+      <h3 id="stk-h">${esc(r.title)}</h3>
+      <div class="stk-stage" data-bg="check">
+        <p class="stk-making">Cutting out ${esc(r.title.toLowerCase())}…</p>
+        <canvas width="1080" height="1080" role="img" aria-label="Sticker"></canvas>
+        <div class="stk-bgs" role="group" aria-label="Preview background">
+          <button type="button" data-bg="check" aria-pressed="true" aria-label="Preview on transparent check"></button>
+          <button type="button" data-bg="cream" aria-pressed="false" aria-label="Preview on cream"></button>
+          <button type="button" data-bg="dark" aria-pressed="false" aria-label="Preview on dark"></button>
+        </div>
+      </div>
+      <fieldset class="stk-show"><legend>Show</legend>
+        <label><input type="checkbox" data-show="workout"${stkShow.workout ? " checked" : ""}> Workout</label>
+        <label><input type="checkbox" data-show="distance"${stkShow.distance ? " checked" : ""}> Distance</label>
+        <label><input type="checkbox" data-show="location"${stkShow.location ? " checked" : ""}> Location</label>
+      </fieldset>
+      <div class="actions">
+        <button type="button" class="btn" data-save disabled>Save PNG</button>
+        <button type="button" class="btn ghost" data-share disabled>Share to a story</button>
+      </div>`;
+    document.body.append(scrim, card);
+    requestAnimationFrame(() => scrim.classList.add("on"));
+    const stage = card.querySelector(".stk-stage"), canvas = card.querySelector("canvas");
+    const save = card.querySelector("[data-save]"), share = card.querySelector("[data-share]");
+    const name = `off-the-dome-${k}.png`;
+    let blob = null;
+    const draw = () => {
+      drawSticker(canvas.getContext("2d"), r, stkShow);
+      canvas.setAttribute("aria-label", `Sticker: ${r.title}${r.dist ? ", " + r.dist : ""}, ${fmt(r.miles)} miles${r.location ? ", " + r.location : ""}`);
+      blob = null; save.disabled = share.disabled = true;
+      canvas.toBlob(b => { blob = b; save.disabled = share.disabled = false; }, "image/png");
+    };
+    const download = () => {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    };
+    Promise.all([stickerFonts(), new Promise(res => setTimeout(res, reduce ? 0 : 700))]).then(() => { if (stk && stk.card === card) { draw(); stage.classList.add("ready"); } });
+    save.addEventListener("click", () => blob && download());
+    share.addEventListener("click", async () => {
+      if (!blob) return;
+      const file = new File([blob], name, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) {} }
+      else download();
+    });
+    card.querySelectorAll(".stk-show input").forEach(i => i.addEventListener("change", () => { stkShow[i.dataset.show] = i.checked; if (stage.classList.contains("ready")) draw(); }));
+    card.querySelectorAll(".stk-bgs button").forEach(b => b.addEventListener("click", () => {
+      stage.dataset.bg = b.dataset.bg;
+      card.querySelectorAll(".stk-bgs button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    }));
+    const shut = () => {
+      if (!stk) return;
+      stk = null; removeEventListener("keydown", onKey);
+      scrim.classList.remove("on"); card.style.transition = "opacity .3s ease"; card.style.opacity = "0";
+      setTimeout(() => { scrim.remove(); card.remove(); }, reduce ? 0 : 400);
+      tile.focus({ preventScroll: true });
+    };
+    const onKey = e => { if (e.key === "Escape") shut(); };
+    scrim.addEventListener("click", shut); card.querySelector(".stk-close").addEventListener("click", shut);
+    addEventListener("keydown", onKey);
+    stk = { card, shut };
+    setTimeout(() => card.querySelector(".stk-close").focus({ preventScroll: true }), 50);
   }
-  const stkName = () => `off-the-dome-${stkKey}.png`;
-  function stkDownload(b) {
-    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = stkName();
-    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  }
-  stkSave.addEventListener("click", () => stkBlob && stkDownload(stkBlob));
-  stkShare.addEventListener("click", async () => {
-    if (!stkBlob) return;
-    const file = new File([stkBlob], stkName(), { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) {} }
-    else stkDownload(stkBlob);
-  });
-  document.querySelectorAll(".stk-opt input").forEach(i => i.addEventListener("change", () => { stkShow[i.dataset.show] = i.checked; if (stkDrop.dataset.state === "done") stkRender(); }));
-  document.querySelectorAll(".stk-bgs button").forEach(b => b.addEventListener("click", () => {
-    stkDrop.dataset.bg = b.dataset.bg;
-    document.querySelectorAll(".stk-bgs button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
-  }));
-
-  /* Dragging: a mouse drags after a small move; a finger holds for a moment first, so swiping still scrolls the page. */
-  const overDrop = (x, y) => { const z = stkDrop.getBoundingClientRect(); return x >= z.left && x <= z.right && y >= z.top && y <= z.bottom; };
-  function liftTile(x, y) {
-    const c = drag.cell, rect = c.getBoundingClientRect(), f = c.cloneNode(true);
-    ["aria-pressed", "aria-label", "data-k"].forEach(a => f.removeAttribute(a));
-    f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
-    f.classList.remove("today"); f.classList.add("stk-float");
-    f.style.left = rect.left + "px"; f.style.top = rect.top + "px"; f.style.width = rect.width + "px"; f.style.height = rect.height + "px";
-    f.style.transform = "rotate(-3deg) scale(1.06)";
-    document.body.append(f); c.classList.add("lifted"); document.body.classList.add("stk-dragging");
-    Object.assign(drag, { live: true, float: f, rect, sx: x, sy: y, px: x, py: y });
-    drag.raf = requestAnimationFrame(autoScroll);
-  }
-  /* Near the top or bottom of the screen, the page scrolls on its own, so the frame below the calendar is in reach. */
-  function autoScroll() {
-    if (!drag || !drag.live) return;
-    const edge = 120, top = header.offsetHeight + 40, y = drag.py, h = innerHeight;
-    let v = 0;
-    if (y > h - edge) v = Math.min(1, (y - (h - edge)) / edge);
-    else if (y < top + edge) v = -Math.min(1, (top + edge - y) / edge);
-    if (v) { scrollBy(0, Math.round(v * 26)); stkDrop.classList.toggle("over", overDrop(drag.px, drag.py)); }
-    drag.raf = requestAnimationFrame(autoScroll);
-  }
-  function moveTile(x, y) {
-    drag.px = x; drag.py = y;
-    drag.float.style.transform = `translate(${x - drag.sx}px, ${y - drag.sy}px) rotate(-3deg) scale(1.06)`;
-    stkDrop.classList.toggle("over", overDrop(x, y));
-  }
-  function endDrag(x, y, cancelled) {
-    if (!drag) return;
-    clearTimeout(drag.hold); cancelAnimationFrame(drag.raf);
-    const d = drag; drag = null;
-    document.body.classList.remove("stk-dragging"); stkDrop.classList.remove("over");
-    if (!d.live) return;
-    justDragged = true; setTimeout(() => { justDragged = false; }, 60);
-    const f = d.float; f.classList.add("settle");
-    if (!cancelled && overDrop(x, y)) {
-      const z = stkDrop.getBoundingClientRect();
-      f.style.transform = `translate(${z.left + z.width / 2 - (d.rect.left + d.rect.width / 2)}px, ${z.top + z.height / 2 - (d.rect.top + d.rect.height / 2)}px) rotate(-2deg) scale(1.2)`;
-      d.cell.classList.remove("lifted");
-      makeSticker(d.cell.dataset.k, f);
-    } else {
-      const now = d.cell.getBoundingClientRect();
-      f.style.transform = `translate(${now.left - d.rect.left}px, ${now.top - d.rect.top}px) rotate(0deg) scale(1)`;
-      setTimeout(() => { f.remove(); d.cell.classList.remove("lifted"); }, reduce ? 0 : 550);
-    }
-  }
-  grid.addEventListener("pointerdown", e => {
-    if (editing || drag || e.button > 0) return;
-    const cell = e.target.closest("button.cell[data-k]");
-    if (!cell || !canStick(runOn(cell.dataset.k))) return;
-    drag = { cell, id: e.pointerId, x: e.clientX, y: e.clientY, armed: e.pointerType === "mouse", live: false };
-    if (!drag.armed) drag.hold = setTimeout(() => { if (drag && !drag.live) { drag.armed = true; liftTile(drag.x, drag.y); if (navigator.vibrate) navigator.vibrate(8); } }, 280);
-  });
-  addEventListener("pointermove", e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    if (!drag.live) {
-      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
-      if (!drag.armed) { clearTimeout(drag.hold); drag = null; return; }
-      liftTile(e.clientX, e.clientY);
-    }
-    moveTile(e.clientX, e.clientY);
-  });
-  addEventListener("pointerup", e => { if (drag && e.pointerId === drag.id) endDrag(e.clientX, e.clientY, false); });
-  addEventListener("pointercancel", e => { if (drag && e.pointerId === drag.id) endDrag(e.clientX, e.clientY, true); });
-  grid.addEventListener("touchmove", e => { if (drag && drag.live) e.preventDefault(); }, { passive: false });
-  grid.addEventListener("contextmenu", e => { if (drag) e.preventDefault(); });
-  grid.addEventListener("click", e => { if (justDragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+  grid.addEventListener("click", e => {
+    const b = e.target.closest("[data-sticker]"); if (!b || editing) return;
+    e.stopPropagation(); e.preventDefault();
+    const tile = b.closest("button.cell"); if (tile) openSticker(tile, tile.dataset.k);
+  }, true);
 
   function close() { detail.classList.remove("open"); selected = null; render(); }
 
