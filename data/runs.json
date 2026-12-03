@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T01:58:47.431Z",
+  "updated": "2026-12-03T02:02:56.436Z",
   "runs": [
     {
       "date": "2026-12-02",
@@ -2132,7 +2132,9 @@
       "location": "New York",
       "time": "7:03 AM",
       "miles": 10.1,
-      "pace": "8:15/mi"
+      "pace": "8:15/mi",
+      "long": true,
+      "note": "Included 5 x (1K, 600m), 2 x 200m at 5:43/mi.\nMile splits: 8:15, 8:28, 6:42, 6:50, 7:07, 7:10, 7:14, 6:26, 8:35, 9:20"
     },
     {
       "date": "2024-03-22",
@@ -2155,11 +2157,13 @@
     {
       "date": "2024-03-19",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "4 mi tempo",
       "location": "Kensington and Chelsea",
       "time": "9:00 AM",
       "miles": 6.97,
-      "pace": "7:23/mi"
+      "pace": "6:12/mi",
+      "dist": "4 mi",
+      "note": "4 mi at 6:12/mi."
     },
     {
       "date": "2024-03-14",
@@ -2173,11 +2177,13 @@
     {
       "date": "2024-03-12",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "7 x 800m",
       "location": "New York",
       "time": "7:04 AM",
       "miles": 8.74,
-      "pace": "7:22/mi"
+      "pace": "5:47/mi",
+      "dist": "7 x 800m",
+      "note": "7 x 800m at 5:47/mi average.\nReps: 3:00, 3:01, 3:00, 3:01, 3:01, 3:00, 3:01"
     },
     {
       "date": "2024-03-09",
@@ -2191,11 +2197,13 @@
     {
       "date": "2024-02-29",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "5 x 200m",
       "location": "New York",
       "time": "7:02 AM",
       "miles": 6.01,
-      "pace": "8:12/mi"
+      "pace": "4:42/mi",
+      "dist": "5 x 200m",
+      "note": "5 x 200m at 4:42/mi average.\nReps: 0:36, 0:35, 0:35, 0:34, 0:36"
     },
     {
       "date": "2024-02-26",
@@ -2236,11 +2244,13 @@
     {
       "date": "2024-02-20",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "6.2 mi, 4 mi",
       "location": "New York",
       "time": "7:03 AM",
       "miles": 9.89,
-      "pace": "7:15/mi"
+      "pace": "7:13/mi",
+      "dist": "6.2 mi, 4 mi",
+      "note": "6.2 mi, 4 mi at 7:13/mi average.\nReps: 6:57, 7:40"
     },
     {
       "date": "2024-02-18",
@@ -2254,11 +2264,13 @@
     {
       "date": "2024-02-16",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "12 x 400m",
       "location": "New York",
       "time": "7:09 AM",
       "miles": 9.26,
-      "pace": "7:25/mi"
+      "pace": "5:07/mi",
+      "dist": "12 x 400m",
+      "note": "12 x 400m at 5:07/mi average.\nReps: 1:18, 1:21, 1:17, 1:17, 1:19, 1:21, 1:15, 1:15, 1:14, 1:14, 1:16, 1:13"
     },
     {
       "date": "2024-02-15",
@@ -2272,11 +2284,13 @@
     {
       "date": "2024-02-13",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "2 x (300m, 350m), 400m",
       "location": "Treadmill",
       "time": "7:07 AM",
       "miles": 7.38,
-      "pace": "8:52/mi"
+      "pace": "7:25/mi",
+      "dist": "2 x (300m, 350m), 400m",
+      "note": "2 x (300m, 350m), 400m at 7:25/mi average.\nReps: 1:29, 1:31, 1:27, 1:34, 1:51"
     },
     {
       "date": "2024-02-11",
@@ -2321,7 +2335,9 @@
       "location": "New York",
       "time": "7:03 AM",
       "miles": 10.23,
-      "pace": "7:44/mi"
+      "pace": "7:44/mi",
+      "long": true,
+      "note": "Included 6 x 1K, 2 x 400m at 5:55/mi.\nMile splits: 6:36, 6:21, 6:41, 6:23, 8:56"
     },
     {
       "date": "2024-02-05",
@@ -2339,7 +2355,9 @@
       "location": "Sleepy Hollow",
       "time": "7:59 AM",
       "miles": 11.01,
-      "pace": "7:38/mi"
+      "pace": "7:38/mi",
+      "long": true,
+      "note": "Mile splits: 8:07, 7:19, 7:33, 7:46, 8:05, 7:30, 7:40, 7:34, 7:45, 7:24, 7:11"
     },
     {
       "date": "2024-02-02",
@@ -2362,11 +2380,13 @@
     {
       "date": "2024-01-30",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "2 x 400m, 2 x 150m",
       "location": "New York",
       "time": "6:57 AM",
       "miles": 8.39,
-      "pace": "7:10/mi"
+      "pace": "5:52/mi",
+      "dist": "2 x 400m, 2 x 150m",
+      "note": "2 x 400m, 2 x 150m at 5:52/mi average.\nReps: 1:30, 1:29, 0:30, 0:30"
     },
     {
       "date": "2024-01-29",
@@ -2393,7 +2413,9 @@
       "location": "New York",
       "time": "8:07 AM",
       "miles": 10.31,
-      "pace": "7:28/mi"
+      "pace": "7:28/mi",
+      "long": true,
+      "note": "Included 16 x 400m at 5:33/mi.\nMile splits: 6:38, 7:11, 6:59, 6:37, 6:51"
     },
     {
       "date": "2024-01-25",
@@ -2429,16 +2451,20 @@
       "location": "New York",
       "time": "8:40 AM",
       "miles": 10.49,
-      "pace": "7:17/mi"
+      "pace": "7:17/mi",
+      "long": true,
+      "note": "Mile splits: 7:26, 7:17, 7:16, 7:06, 7:03, 7:06, 7:00, 7:18, 7:03, 6:58"
     },
     {
       "date": "2024-01-19",
       "kind": "track",
-      "title": "Track",
+      "title": "24 x 35 sec",
       "location": "New York Track",
       "time": "7:01 AM",
       "miles": 5.16,
-      "pace": "11:54/mi"
+      "pace": "7:25/mi",
+      "dist": "24 x 35 sec",
+      "note": "24 x 35 sec at 7:25/mi average.\nReps: 0:39, 0:37, 0:40, 0:37, 0:35, 0:38, 0:36, 0:37, 0:36, 0:35, 0:36, 0:37, 0:37, 0:37, 0:37, 0:37, 0:37, 0:36, 0:37, 0:35, 0:36, 0:34, 0:36, 0:37"
     },
     {
       "date": "2024-01-18",
@@ -2501,7 +2527,9 @@
       "location": "Kensington and Chelsea",
       "time": "7:43 AM",
       "miles": 10.73,
-      "pace": "8:05/mi"
+      "pace": "8:05/mi",
+      "long": true,
+      "note": "Mile splits: 8:36, 8:31, 8:38, 8:19, 8:16, 8:11, 8:03, 7:52, 7:20, 7:00"
     },
     {
       "date": "2024-01-05",
