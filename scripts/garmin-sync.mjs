@@ -12,9 +12,21 @@ const tokenRes = await fetch(
   { method: "POST", headers: { Authorization: `ApiKey ${KEY}` } }
 );
 if (!tokenRes.ok) throw new Error(`Token request failed: HTTP ${tokenRes.status}`);
-const tokenBody = await tokenRes.json().catch(() => ({}));
-const token = tokenBody.access_token ?? tokenBody.accessToken ?? tokenBody.token;
-if (!token) throw new Error(`No token in response. Fields: ${Object.keys(tokenBody).join(", ")}`);
+// The reply may be JSON or the bare token as plain text, so handle both.
+const tokenText = (await tokenRes.text()).trim();
+let token;
+try {
+  const parsed = JSON.parse(tokenText);
+  token = typeof parsed === "string" ? parsed
+    : parsed.access_token ?? parsed.accessToken ?? parsed.token ?? parsed.jwt;
+  if (!token) console.log(`Token reply fields: ${Object.keys(parsed).join(", ")}`);
+} catch {
+  token = tokenText.replace(/^Bearer\s+/i, "");
+}
+if (!token) {
+  console.log(`Content-Type: ${tokenRes.headers.get("content-type")}, length: ${tokenText.length}`);
+  throw new Error("Could not find the access token in Garmin's reply");
+}
 
 // 2. Get the most recent runs.
 const params = new URLSearchParams({ activityType: "running", limit: "30", sortOrder: "desc" });
