@@ -1,6 +1,15 @@
 {
-  "updated": "2026-12-03T08:50:06.660Z",
+  "updated": "2026-12-03T14:33:14.514Z",
   "runs": [
+    {
+      "date": "2026-12-03",
+      "kind": "easy",
+      "title": "Easy run",
+      "location": "New York",
+      "time": "6:53 AM",
+      "miles": 4.74,
+      "pace": "8:40/mi"
+    },
     {
       "date": "2026-12-02",
       "kind": "easy",
