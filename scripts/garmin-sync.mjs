@@ -71,6 +71,8 @@ function nameDistance(m) {
     if (ok && (!best || off / d < best.off)) best = { off: off / d, label };
   }
   if (best) return best.label;
+  const miles = Math.round(m / MI);
+  if (miles >= 2 && Math.abs(m / MI - miles) / miles <= 0.04) return `${miles} mi`;
   return m < 1000 ? `${Math.round(m / 50) * 50}m` : `${(m / MI).toFixed(1)} mi`;
 }
 // Reps ended by time, e.g. 2 min hills or 30 sec pick-ups.
@@ -100,28 +102,35 @@ function nameSet(labels) {
 }
 
 // ---------- workouts from laps ----------
-// Fast laps (reps) sit well under the run's typical lap pace. Neighbouring fast laps join into one block.
+// Your laps are the source of truth: each rep is a lap you pressed (or a structured-workout step).
+const WALK = 660;          // slower than 11:00/mi is a walk or standing rest, not running
+const WORKOUT_PACE = 465;  // reps averaging slower than 7:45/mi aren't a workout (unless it's a structured workout on the watch)
+
 function findReps(laps) {
   if (laps.length < 3) return null;
+  const perMi = (l) => (l.s / l.m) * MI;
   const structured = laps.some((l) => l.intensity === "active") && laps.some((l) => l.intensity && l.intensity !== "active");
-  let fast;
+  const resting = laps.map((l) => l.m < 50 || perMi(l) > WALK);
+  let fast, cut = null;
   if (structured) {
     fast = laps.map((l) => l.intensity === "active");
   } else {
-    const paces = laps.map((l) => l.s / l.m);
-    // Standing or walking recoveries (slower than 15:00/mi, or barely any distance) are set aside first.
-    const resting = laps.map((l, i) => l.m < 50 || paces[i] * MI > 900);
-    const running = paces.filter((_, i) => !resting[i]);
     // Split the running laps at the biggest jump in pace. Reps are the group below it,
     // as long as the jump is real (at least 12% faster than the next slowest lap).
+    // Very short laps (an accidental press, the last few steps) are left out of the comparison.
+    const running = laps.filter((l, i) => !resting[i] && l.m >= 100).map(perMi);
     const sorted = [...running].sort((x, y) => x - y);
-    let cut = null, best = 1.12;
+    let best = 1.12;
     for (let i = 0; i < sorted.length - 1; i++) {
       const ratio = sorted[i + 1] / sorted[i];
       if (ratio >= best) { best = ratio; cut = sorted[i]; }
     }
-    if (cut == null) return null;
-    fast = paces.map((p, i) => !resting[i] && p <= cut && laps[i].s >= 20);
+    if (cut != null) {
+      fast = laps.map((l, i) => !resting[i] && perMi(l) <= cut && l.s >= 20);
+    } else {
+      // No pace jump, but running laps split up by rests (a track session with standing recoveries).
+      fast = laps.map((l, i) => !resting[i] && l.s >= 20 && l.m <= 1.25 * MI);
+    }
   }
   const blocks = [];
   laps.forEach((l, i) => {
@@ -152,7 +161,14 @@ function findReps(laps) {
   if (!blocks.length) return null;
   // Strides at the end of an easy run aren't a workout.
   if (blocks.reduce((t, b) => t + b.m, 0) < 1000) return null;
-  const slow = laps.filter((_, i) => !fast[i]);
+  // Clearly intervals: three or more similar reps of a mile and a bit or less.
+  const ms = blocks.map((b) => b.m);
+  const intervals = blocks.length >= 3 && median(ms) <= 1.25 * MI && Math.max(...ms) / Math.min(...ms) <= 1.4;
+  if (!structured && cut == null && !intervals) return null;
+  // The reps have to be workout pace, so an easy run with stops or walks isn't mistaken for one.
+  const total = blocks.reduce((a, b) => ({ m: a.m + b.m, s: a.s + b.s }), { m: 0, s: 0 });
+  if (!structured && (total.s / total.m) * MI > WORKOUT_PACE) return null;
+  const slow = laps.filter((_, i) => !fast[i] && !resting[i]);
   // A single fast block only counts (as a tempo) if it is real running time with easy running around it.
   if (blocks.length === 1 && (blocks[0].m < 1.5 * MI || slow.length < 2)) return null;
   return blocks;
