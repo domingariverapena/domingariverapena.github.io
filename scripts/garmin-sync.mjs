@@ -175,7 +175,7 @@ function describeReps(blocks) {
     title: set,
     dist: set,
     pace: avg,
-    note: `${set} at ${avg} average. Reps: ${reps.join(", ")}.`,
+    note: `${set} at ${avg} average.\nReps: ${reps.join(", ")}`,
   };
 }
 
@@ -334,8 +334,8 @@ for (const g of garminDays.values()) {
   if (g.miles >= LONG) {
     const parts = [];
     if (withReps) parts.push(`Included ${withReps.reps.title} at ${withReps.reps.pace}.`);
-    if (longest.splits?.length) parts.push(`Mile splits: ${longest.splits.join(", ")}.`);
-    if (parts.length) details.set(g.date, { long: true, note: parts.join(" ") });
+    if (longest.splits?.length) parts.push(`Mile splits: ${longest.splits.join(", ")}`);
+    if (parts.length) details.set(g.date, { long: true, note: parts.join("\n") });
   } else if (withReps) {
     details.set(g.date, { ...withReps.reps });
   }
@@ -375,28 +375,28 @@ for (const [day, g] of garminDays) {
   if (JSON.stringify(mine) !== before) updated++;
 }
 
-// 7. Add workout and long run details after your own words.
-// Your original note is kept in "myNote" so the details are rebuilt cleanly each sync, never doubled.
+// 7. Paces for workouts and long runs go in "splits", shown on the back of the tile when you click it.
+// Your own note and check-in are never changed.
+for (const e of byDate.values()) {
+  // Undo the earlier layout, where details were added to the note.
+  if ("myNote" in e) { if (e.myNote) e.note = e.myNote; else delete e.note; delete e.myNote; }
+}
 for (const [day, g] of garminDays) {
   const e = byDate.get(day), d = details.get(day);
   if (!e || ["rest", "lift", "pt"].includes(e.kind)) continue;
   // Workouts this sync named itself are marked "auto", so they can be renamed as the reading improves.
   const auto = e.auto || (e.kind === "workout" && e.title && e.title === e.dist);
   if (!d) {
-    if (auto) { // no longer reads as a workout: back to a plain run
-      Object.assign(e, { kind: g.kind, title: g.title, pace: g.pace, note: e.myNote || "" });
-      delete e.dist; delete e.auto;
-      if (!e.note) delete e.note;
-    }
+    delete e.splits;
+    if (auto) { Object.assign(e, { kind: g.kind, title: g.title, pace: g.pace }); delete e.dist; delete e.auto; }
     continue;
   }
-  if (!("myNote" in e)) e.myNote = e.note || "";
   if (!d.long && (e.kind === "easy" || auto)) {
     // A run Garmin filed as easy turned out to be a workout.
     Object.assign(e, { kind: "workout", title: d.title, dist: d.dist, auto: true });
   }
   if (!d.long && (!e.pace || e.kind === "workout")) e.pace = d.pace;
-  e.note = [e.myNote, d.note].filter(Boolean).join(" ");
+  e.splits = d.note;
 }
 
 // Your corrections in data/edits.json always win, e.g. { "2026-12-02": { "kind": "workout" } }.
@@ -404,11 +404,25 @@ let edits = {};
 try { edits = JSON.parse(await readFile("data/edits.json", "utf8")); } catch {}
 for (const [day, change] of Object.entries(edits)) {
   if (day.startsWith("_")) continue;
-  byDate.set(day, Object.assign(byDate.get(day) || { date: day }, change));
+  const e = Object.assign(byDate.get(day) || { date: day }, change);
+  for (const [k, v] of Object.entries(change)) if (v === "") delete e[k]; // "" clears a field
+  byDate.set(day, e);
 }
 
 data.runs = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
-const out = html.replace(re, (_, open, _old, close) => `${open}\n${JSON.stringify(data, null, 2)}\n${close}`);
+
+// One-time changes to the page so tiles with splits get the folded corner and flip over to show them.
+// Each is skipped once it has been applied.
+const PATCHES = [
+  ['${r.reflection ? ", has a check-in" : ""}', '${r.reflection || r.splits ? ", has a check-in" : ""}'],
+  ['${r && r.reflection ? `<span class="ref-mark"', '${r && (r.reflection || r.splits) ? `<span class="ref-mark"'],
+  ['(!editing && r && r.reflection) ? flipOpen', '(!editing && r && (r.reflection || r.splits)) ? flipOpen'],
+  ['<p class="felt">${esc(r.reflection)}</p></div>`;', '${r.reflection ? `<p class="felt">${esc(r.reflection)}</p>` : ""}${r.splits ? `<p class="splits">${esc(r.splits)}</p>` : ""}</div>`;'],
+  ['  .tf-back .felt { margin: 0;', '  .tf-back .splits { margin: 1rem 0 0; font-size: clamp(.95rem, 2.6vw, 1.05rem); line-height: 1.55; font-variant-numeric: tabular-nums; white-space: pre-line; }\n  .tf-back .felt + .splits { padding-top: .9rem; border-top: 1px solid rgba(58,31,38,.18); }\n  .tf-back .splits:first-child { margin-top: 0; }\n  .tf-back { overflow-y: auto; }\n  .tf-back .felt { margin: 0;'],
+];
+let page = html;
+for (const [from, to] of PATCHES) if (!page.includes(to) && page.includes(from)) page = page.replace(from, to);
+const out = page.replace(re, (_, open, _old, close) => `${open}\n${JSON.stringify(data, null, 2)}\n${close}`);
 if (out !== html) await writeFile("index.html", out);
 console.log(`Calendar: ${added} days added, ${updated} days updated, ${data.runs.length} total`);
 
