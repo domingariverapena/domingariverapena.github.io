@@ -401,7 +401,7 @@ for (const [day, g] of garminDays) {
     Object.assign(e, { kind: "workout", title: d.title, dist: d.dist, auto: true });
   }
   if (!d.long && (!e.pace || e.kind === "workout")) e.pace = d.pace;
-  e.splits = d.note;
+  e.splits = `${g.miles.toFixed(2)} miles total\n${d.note}`;
 }
 
 // Your corrections in data/edits.json always win, e.g. { "2026-12-02": { "kind": "workout" } }.
@@ -418,14 +418,21 @@ data.runs = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
 
 // One-time changes to the page so tiles with splits get the folded corner and flip over to show them.
 // Each is skipped once it has been applied.
+const SPLITS_CSS = '  .tf-back .splits { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.45rem); line-height: 1.5; font-style: italic; font-variant-numeric: tabular-nums; white-space: pre-line; text-align: center; }\n  .tf-back .felt + .splits { margin-top: 1.4rem; }\n  .tf-back { overflow-y: auto; justify-content: safe center; }\n';
 const PATCHES = [
   ['${r.reflection ? ", has a check-in" : ""}', '${r.reflection || r.splits ? ", has a check-in" : ""}'],
   ['${r && r.reflection ? `<span class="ref-mark"', '${r && (r.reflection || r.splits) ? `<span class="ref-mark"'],
   ['(!editing && r && r.reflection) ? flipOpen', '(!editing && r && (r.reflection || r.splits)) ? flipOpen'],
   ['<p class="felt">${esc(r.reflection)}</p></div>`;', '${r.reflection ? `<p class="felt">${esc(r.reflection)}</p>` : ""}${r.splits ? `<p class="splits">${esc(r.splits)}</p>` : ""}</div>`;'],
-  // Earlier splits style, smaller than your check-ins; now matched to them.
-  ['  .tf-back .splits { margin: 1rem 0 0; font-size: clamp(.95rem, 2.6vw, 1.05rem); line-height: 1.55; font-variant-numeric: tabular-nums; white-space: pre-line; }\n  .tf-back .felt + .splits { padding-top: .9rem; border-top: 1px solid rgba(58,31,38,.18); }\n  .tf-back .splits:first-child { margin-top: 0; }\n  .tf-back { overflow-y: auto; }\n', '  .tf-back .splits { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.45rem); line-height: 1.5; font-style: italic; font-variant-numeric: tabular-nums; white-space: pre-line; }\n  .tf-back .felt + .splits { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid rgba(58,31,38,.18); }\n  .tf-back { overflow-y: auto; justify-content: safe center; }\n'],
-  ['  .tf-back .felt { margin: 0;', '  .tf-back .splits { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.45rem); line-height: 1.5; font-style: italic; font-variant-numeric: tabular-nums; white-space: pre-line; }\n  .tf-back .felt + .splits { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid rgba(58,31,38,.18); }\n  .tf-back { overflow-y: auto; justify-content: safe center; }\n  .tf-back .felt { margin: 0;'],
+  // Earlier splits styles, swapped for the current one.
+  ['  .tf-back .splits { margin: 1rem 0 0; font-size: clamp(.95rem, 2.6vw, 1.05rem); line-height: 1.55; font-variant-numeric: tabular-nums; white-space: pre-line; }\n  .tf-back .felt + .splits { padding-top: .9rem; border-top: 1px solid rgba(58,31,38,.18); }\n  .tf-back .splits:first-child { margin-top: 0; }\n  .tf-back { overflow-y: auto; }\n', SPLITS_CSS],
+  ['  .tf-back .splits { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.45rem); line-height: 1.5; font-style: italic; font-variant-numeric: tabular-nums; white-space: pre-line; }\n  .tf-back .felt + .splits { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid rgba(58,31,38,.18); }\n  .tf-back { overflow-y: auto; justify-content: safe center; }\n', SPLITS_CSS],
+  ['  .tf-back .felt { margin: 0;', SPLITS_CSS + '  .tf-back .felt { margin: 0;'],
+  // The flipped card grows to fit what is on it, so the margin is even on every side.
+  ['const W = Math.min(440, innerWidth * .84), H = Math.min(Math.max(W * .7, 260), innerHeight * .7);', 'const W = Math.min(440, innerWidth * .84); let H = Math.min(Math.max(W * .7, 260), innerHeight * .7);'],
+  ['const x = (innerWidth - W) / 2, y = (innerHeight - H) / 2;', 'const x = (innerWidth - W) / 2; let y = (innerHeight - H) / 2;'],
+  ['const from = `translate(${rect.left', 'let from = `translate(${rect.left'],
+  ['document.body.append(scrim, card); tile.classList.add("flipping");', 'document.body.append(scrim, card); tile.classList.add("flipping");\n    { const fit = Math.min(card.querySelector(".tf-back").scrollHeight, innerHeight * .88); if (fit > H) { H = fit; y = (innerHeight - H) / 2; card.style.top = y + "px"; card.style.height = H + "px"; from = `translate(${rect.left + rect.width / 2 - (x + W / 2)}px, ${rect.top + rect.height / 2 - (y + H / 2)}px) scale(${rect.width / W}, ${rect.height / H}) rotate(${rot})`; card.style.transform = from; } }'],
 ];
 let page = html;
 for (const [from, to] of PATCHES) if (!page.includes(to) && page.includes(from)) page = page.replace(from, to);
