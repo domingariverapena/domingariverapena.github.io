@@ -57,25 +57,46 @@ const clock = (sec) => {
 const pacePerMi = (m, s) => `${clock((s / m) * MI)}/mi`;
 const median = (xs) => { const a = [...xs].sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
 
-// Name a rep distance the way runners say it.
+// Name a rep distance the way runners say it. GPS wobbles, so allow some slack.
 const NAMED = [
-  [200, "200m"], [300, "300m"], [400, "400m"], [500, "500m"], [600, "600m"], [800, "800m"],
-  [1000, "1K"], [1200, "1200m"], [MI, "1 mi"], [2000, "2K"], [1.5 * MI, "1.5 mi"],
+  [100, "100m"], [150, "150m"], [200, "200m"], [300, "300m"], [400, "400m"], [500, "500m"], [600, "600m"],
+  [800, "800m"], [1000, "1K"], [1200, "1200m"], [MI, "1 mi"], [2000, "2K"], [1.5 * MI, "1.5 mi"],
   [2 * MI, "2 mi"], [5000, "5K"], [3 * MI, "3 mi"], [4 * MI, "4 mi"], [5 * MI, "5 mi"],
 ];
 function nameDistance(m) {
   let best = null;
   for (const [d, label] of NAMED) {
-    const off = Math.abs(m - d) / d;
-    if (off <= 0.06 && (!best || off < best.off)) best = { off, label };
+    const off = Math.abs(m - d);
+    const ok = d <= 400 ? off <= 40 : off / d <= 0.12;
+    if (ok && (!best || off / d < best.off)) best = { off: off / d, label };
   }
   if (best) return best.label;
-  return m < 1000 ? `${Math.round(m / 10) * 10}m` : `${(m / MI).toFixed(1)} mi`;
+  return m < 1000 ? `${Math.round(m / 50) * 50}m` : `${(m / MI).toFixed(1)} mi`;
 }
-// Reps ended by time, e.g. 2 min hills.
+// Reps ended by time, e.g. 2 min hills or 30 sec pick-ups.
 function nameDuration(s) {
+  if (s < 75) { const secs = Math.round(s / 5) * 5; return Math.abs(secs - s) <= 3 ? `${secs} sec` : null; }
   const mins = Math.round(s / 30) / 2;
   return Math.abs(mins * 60 - s) <= 6 ? `${mins} min` : null;
+}
+// "200m, 200m, 200m, 1 mi, 200m" -> "3 x 200m, 1 mi, 200m"; repeating patterns -> "3 x (400m, 200m, 800m)".
+function nameSet(labels) {
+  for (let k = 2; k <= 4; k++) {
+    if (labels.length < k * 2) continue;
+    const unit = labels.slice(0, k);
+    let n = 0;
+    while (labels.slice(n * k, n * k + k).join() === unit.join()) n++;
+    if (n >= 2 && new Set(unit).size > 1) {
+      const rest = labels.slice(n * k);
+      return [`${n} x (${unit.join(", ")})`, ...(rest.length ? [nameSet(rest)] : [])].join(", ");
+    }
+  }
+  const out = [];
+  for (const l of labels) {
+    const last = out[out.length - 1];
+    if (last && last.label === l) last.n++; else out.push({ label: l, n: 1 });
+  }
+  return out.map((g) => (g.n > 1 ? `${g.n} x ${g.label}` : g.label)).join(", ");
 }
 
 // ---------- workouts from laps ----------
@@ -88,16 +109,19 @@ function findReps(laps) {
     fast = laps.map((l) => l.intensity === "active");
   } else {
     const paces = laps.map((l) => l.s / l.m);
-    // Split the laps at the biggest jump in pace. Reps are the group below it,
+    // Standing or walking recoveries (slower than 15:00/mi, or barely any distance) are set aside first.
+    const resting = laps.map((l, i) => l.m < 50 || paces[i] * MI > 900);
+    const running = paces.filter((_, i) => !resting[i]);
+    // Split the running laps at the biggest jump in pace. Reps are the group below it,
     // as long as the jump is real (at least 12% faster than the next slowest lap).
-    const sorted = [...paces].sort((x, y) => x - y);
+    const sorted = [...running].sort((x, y) => x - y);
     let cut = null, best = 1.12;
     for (let i = 0; i < sorted.length - 1; i++) {
       const ratio = sorted[i + 1] / sorted[i];
       if (ratio >= best) { best = ratio; cut = sorted[i]; }
     }
     if (cut == null) return null;
-    fast = paces.map((p, i) => p <= cut && laps[i].s >= 20);
+    fast = paces.map((p, i) => !resting[i] && p <= cut && laps[i].s >= 20);
   }
   const blocks = [];
   laps.forEach((l, i) => {
@@ -105,6 +129,21 @@ function findReps(laps) {
     if (blocks.length && fast[i - 1]) { const b = blocks[blocks.length - 1]; b.m += l.m; b.s += l.s; }
     else blocks.push({ m: l.m, s: l.s });
   });
+  // A warm-up or cool-down can land in the fast group when recoveries are walks or standing rests.
+  // Drop an end block that is much longer than every rep, or clearly slower than the reps.
+  const pace = (b) => b.s / b.m;
+  const trim = (end) => {
+    if (blocks.length < 3) return false;
+    const i = end === "first" ? 0 : blocks.length - 1;
+    const others = blocks.filter((_, j) => j !== i);
+    const longest = Math.max(...others.map((b) => b.m));
+    const usual = median(others.map(pace));
+    const b = blocks[i];
+    if ((b.m > longest * 1.5 && pace(b) > usual * 1.04) || pace(b) > usual * 1.15) { blocks.splice(i, 1); return true; }
+    return false;
+  };
+  while (trim("first")) {}
+  while (trim("last")) {}
   if (!blocks.length) return null;
   // Strides at the end of an easy run aren't a workout.
   if (blocks.reduce((t, b) => t + b.m, 0) < 1000) return null;
@@ -122,15 +161,16 @@ function describeReps(blocks) {
     return { title: `${label} tempo`, dist: label, pace: avg, note: `${label} at ${avg}.` };
   }
   const dists = blocks.map((b) => b.m), durs = blocks.map((b) => b.s);
-  const sameDist = Math.max(...dists) / Math.min(...dists) <= 1.08;
   const durLabel = nameDuration(median(durs));
   const sameDur = durLabel && Math.max(...durs) - Math.min(...durs) <= 8;
+  const labels = blocks.map((b) => nameDistance(b.m));
   let set;
-  if (sameDist) set = `${blocks.length} x ${nameDistance(median(dists))}`;
+  if (new Set(labels).size === 1) set = `${blocks.length} x ${labels[0]}`;
   else if (sameDur) set = `${blocks.length} x ${durLabel}`;
-  else set = blocks.map((b) => nameDistance(b.m)).join(", ");
-  // Mile-or-longer reps read best as pace; shorter reps as their time.
-  const reps = blocks.map((b) => (b.m >= MI * 0.95 ? pacePerMi(b.m, b.s).replace("/mi", "") : clock(b.s)));
+  else set = nameSet(labels);
+  // Each rep's time. For a mile or longer, the per-mile pace reads better, but only when every rep is that long.
+  const allLong = blocks.every((b) => b.m >= MI * 0.95);
+  const reps = blocks.map((b) => (allLong ? pacePerMi(b.m, b.s).replace("/mi", "") : clock(b.s)));
   return {
     title: set,
     dist: set,
@@ -257,7 +297,7 @@ let cache = {};
 try { cache = JSON.parse(await readFile("data/workouts.json", "utf8")); } catch {}
 const PER_SYNC = 200; // new files read per sync; older history fills in over a few syncs
 const todo = [...garminDays.values()].sort((a, b) => b.date.localeCompare(a.date))
-  .flatMap((g) => g.ids).filter((id) => !(id in cache));
+  .flatMap((g) => g.ids).filter((id) => !cache[id] || !(cache[id].laps || cache[id].error));
 let read = 0, failed = 0;
 for (const id of todo.slice(0, PER_SYNC)) {
   const res = await fetch(`${BASE}/download-service/files/activity/${id}`, {
@@ -267,8 +307,11 @@ for (const id of todo.slice(0, PER_SYNC)) {
   if (!res.ok) { cache[id] = { error: res.status }; failed++; continue; }
   try {
     const { laps, records } = readFit(fitBytes(await res.arrayBuffer()));
-    const blocks = findReps(laps);
-    cache[id] = { reps: blocks ? describeReps(blocks) : null, splits: mileSplits(records, laps) };
+    // Keep the laps themselves, so how workouts are read can improve without downloading again.
+    cache[id] = {
+      laps: laps.map((l) => (l.intensity ? [Math.round(l.m), Math.round(l.s * 10) / 10, l.intensity] : [Math.round(l.m), Math.round(l.s * 10) / 10])),
+      splits: mileSplits(records, laps),
+    };
     read++;
   } catch (e) {
     cache[id] = { error: String(e.message).slice(0, 80) }; failed++;
@@ -281,7 +324,10 @@ console.log(`Activity files: ${read} read, ${failed} skipped, ${Math.max(todo.le
 const LONG = 10;
 const details = new Map();
 for (const g of garminDays.values()) {
-  const found = g.ids.map((id) => cache[id]).filter((c) => c && !c.error);
+  const found = g.ids.map((id) => cache[id]).filter((c) => c && c.laps).map((c) => {
+    const blocks = findReps(c.laps.map(([m, s, intensity]) => ({ m, s, intensity })));
+    return { ...c, reps: blocks ? describeReps(blocks) : null };
+  });
   if (!found.length) continue;
   const withReps = found.find((c) => c.reps);
   const longest = found.reduce((a, b) => ((b.splits?.length || 0) > (a.splits?.length || 0) ? b : a));
@@ -331,13 +377,23 @@ for (const [day, g] of garminDays) {
 
 // 7. Add workout and long run details after your own words.
 // Your original note is kept in "myNote" so the details are rebuilt cleanly each sync, never doubled.
-for (const [day, d] of details) {
-  const e = byDate.get(day);
+for (const [day, g] of garminDays) {
+  const e = byDate.get(day), d = details.get(day);
   if (!e || ["rest", "lift", "pt"].includes(e.kind)) continue;
+  // Workouts this sync named itself are marked "auto", so they can be renamed as the reading improves.
+  const auto = e.auto || (e.kind === "workout" && e.title && e.title === e.dist);
+  if (!d) {
+    if (auto) { // no longer reads as a workout: back to a plain run
+      Object.assign(e, { kind: g.kind, title: g.title, pace: g.pace, note: e.myNote || "" });
+      delete e.dist; delete e.auto;
+      if (!e.note) delete e.note;
+    }
+    continue;
+  }
   if (!("myNote" in e)) e.myNote = e.note || "";
-  if (!d.long && e.kind === "easy") {
+  if (!d.long && (e.kind === "easy" || auto)) {
     // A run Garmin filed as easy turned out to be a workout.
-    Object.assign(e, { kind: "workout", title: d.title, dist: d.dist });
+    Object.assign(e, { kind: "workout", title: d.title, dist: d.dist, auto: true });
   }
   if (!d.long && (!e.pace || e.kind === "workout")) e.pace = d.pace;
   e.note = [e.myNote, d.note].filter(Boolean).join(" ");
