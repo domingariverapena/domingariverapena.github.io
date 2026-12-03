@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T02:11:15.219Z",
+  "updated": "2026-12-03T02:20:35.275Z",
   "runs": [
     {
       "date": "2026-12-02",
@@ -3726,11 +3726,13 @@
     {
       "date": "2023-06-07",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "5 x 1200m",
       "location": "",
       "time": "9:43 AM",
       "miles": 6.93,
-      "pace": "7:00/mi"
+      "pace": "6:10/mi",
+      "dist": "5 x 1200m",
+      "note": "5 x 1200m at 6:10/mi average.\nReps: 5:00, 5:00, 5:00, 5:00, 5:00"
     },
     {
       "date": "2023-06-05",
@@ -3942,11 +3944,13 @@
     {
       "date": "2023-04-07",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "11 x 200m",
       "location": "",
       "time": "11:49 AM",
       "miles": 3.87,
-      "pace": "8:13/mi"
+      "pace": "4:48/mi",
+      "dist": "11 x 200m",
+      "note": "11 x 200m at 4:48/mi average.\nReps: 0:37, 0:35, 0:35, 0:35, 0:35, 0:38, 0:36, 0:35, 0:36, 0:36, 0:37"
     },
     {
       "date": "2023-04-05",
@@ -3978,11 +3982,13 @@
     {
       "date": "2023-03-30",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "3 mi, 3 x 100m, 1K",
       "location": "Madrid",
       "time": "5:10 PM",
       "miles": 4.01,
-      "pace": "8:20/mi"
+      "pace": "8:17/mi",
+      "dist": "3 mi, 3 x 100m, 1K",
+      "note": "3 mi, 3 x 100m, 1K at 8:17/mi average.\nReps: 24:29, 0:29, 0:28, 0:30, 4:54"
     },
     {
       "date": "2023-03-29",
@@ -4032,11 +4038,13 @@
     {
       "date": "2023-03-22",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "4 x 800m",
       "location": "Madrid",
       "time": "4:08 PM",
       "miles": 4.97,
-      "pace": "7:27/mi"
+      "pace": "6:11/mi",
+      "dist": "4 x 800m",
+      "note": "4 x 800m at 6:11/mi average.\nReps: 3:00, 3:00, 3:00, 3:00"
     },
     {
       "date": "2023-03-21",
@@ -4059,11 +4067,13 @@
     {
       "date": "2023-03-16",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "800m, 600m, 400m",
       "location": "Kensington and Chelsea",
       "time": "2:17 PM",
       "miles": 3.85,
-      "pace": "7:39/mi"
+      "pace": "5:13/mi",
+      "dist": "800m, 600m, 400m",
+      "note": "800m, 600m, 400m at 5:13/mi average.\nReps: 2:43, 1:57, 1:12"
     },
     {
       "date": "2023-03-15",
@@ -4090,7 +4100,9 @@
       "location": "Paris",
       "time": "10:25 AM",
       "miles": 13.21,
-      "pace": "7:44/mi"
+      "pace": "7:44/mi",
+      "long": true,
+      "note": "Mile splits: 8:50, 8:27, 8:27, 8:19, 8:12, 7:52, 7:49, 7:38, 7:29, 7:19, 7:01, 6:55, 6:37"
     },
     {
       "date": "2023-02-28",
