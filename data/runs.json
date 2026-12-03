@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T02:05:17.231Z",
+  "updated": "2026-12-03T02:11:15.219Z",
   "runs": [
     {
       "date": "2026-12-02",
@@ -3195,7 +3195,9 @@
       "location": "New York",
       "time": "8:42 AM",
       "miles": 10.58,
-      "pace": "7:29/mi"
+      "pace": "7:29/mi",
+      "long": true,
+      "note": "Mile splits: 8:28, 7:54, 7:45, 7:41, 7:45, 7:12, 7:08, 6:53, 6:46, 6:37"
     },
     {
       "date": "2023-09-15",
@@ -3218,11 +3220,13 @@
     {
       "date": "2023-09-12",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "2 x 1 mi, 2 mi",
       "location": "New York",
       "time": "6:03 PM",
       "miles": 6.88,
-      "pace": "8:42/mi"
+      "pace": "6:48/mi",
+      "dist": "2 x 1 mi, 2 mi",
+      "note": "2 x 1 mi, 2 mi at 6:48/mi average.\nReps: 6:21, 6:10, 7:20"
     },
     {
       "date": "2023-09-11",

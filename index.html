@@ -311,10 +311,9 @@
   .tf-back .plan { margin: 0; font-size: 1.02rem; color: #5C3A40; }
   .tf-back .dash { width: 2.2rem; height: 2px; border-radius: 2px; background: var(--olive); margin: 1.3rem 0 1.1rem; }
   .tf-back { justify-content: center; }
-  .tf-back .splits { margin: 1rem 0 0; font-size: clamp(.95rem, 2.6vw, 1.05rem); line-height: 1.55; font-variant-numeric: tabular-nums; white-space: pre-line; }
-  .tf-back .felt + .splits { padding-top: .9rem; border-top: 1px solid rgba(58,31,38,.18); }
-  .tf-back .splits:first-child { margin-top: 0; }
-  .tf-back { overflow-y: auto; }
+  .tf-back .splits { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.45rem); line-height: 1.5; font-style: italic; font-variant-numeric: tabular-nums; white-space: pre-line; }
+  .tf-back .felt + .splits { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid rgba(58,31,38,.18); }
+  .tf-back { overflow-y: auto; justify-content: safe center; }
   .tf-back .felt { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.45rem); line-height: 1.5; font-style: italic; }
   .tf-close { position: absolute; top: .8rem; right: 1rem; background: none; border: 0; font-size: 1.6rem; line-height: 1; color: #77625F; cursor: pointer; padding: .2rem .4rem; }
   .tf-close:hover { color: #3A1F26; }
@@ -2709,12 +2708,15 @@
     },
     {
       "date": "2023-09-12",
-      "kind": "easy",
-      "title": "Easy run",
+      "kind": "workout",
+      "title": "2 x 1 mi, 2 mi",
       "location": "New York",
       "time": "6:03 PM",
       "miles": 6.88,
-      "pace": "8:42/mi"
+      "pace": "6:48/mi",
+      "dist": "2 x 1 mi, 2 mi",
+      "auto": true,
+      "splits": "2 x 1 mi, 2 mi at 6:48/mi average.\nReps: 6:21, 6:10, 7:20"
     },
     {
       "date": "2023-09-13",
@@ -2741,7 +2743,8 @@
       "location": "New York",
       "time": "8:42 AM",
       "miles": 10.58,
-      "pace": "7:29/mi"
+      "pace": "7:29/mi",
+      "splits": "Mile splits: 8:28, 7:54, 7:45, 7:41, 7:45, 7:12, 7:08, 6:53, 6:46, 6:37"
     },
     {
       "date": "2023-09-18",
