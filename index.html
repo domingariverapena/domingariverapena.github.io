@@ -321,7 +321,6 @@
   .cell.out { opacity: .32; }
   .cell .n { font-size: .95rem; line-height: 1; color: var(--ts, var(--ink-soft)); }
   .cell.today .n { color: var(--t); font-weight: 500; }
-  .cell.today::after { content: ""; position: absolute; top: .72rem; left: 2.05rem; width: 6px; height: 6px; border-radius: 50%; background: var(--t); }
   button.cell { cursor: pointer; }
   .chip { margin-top: auto; padding: 0 0 0 .45rem; border-left: 2px solid color-mix(in srgb, var(--t) 55%, transparent); font-size: .85rem; line-height: 1.25; color: var(--t, var(--ink)); }
   .chip b { font-weight: 500; display: block; font-variant-numeric: tabular-nums; }
@@ -385,7 +384,6 @@
     .chip { padding-left: .3rem; font-size: .75rem; }
     .chip span { display: none; }
     .cell { padding: .4rem .3rem; aspect-ratio: .82 / 1; min-height: 3.6rem; }
-    .cell.today::after { left: 1.5rem; top: .48rem; }
     .cell .n { font-size: .78rem; }
     .wk { font-size: .78rem; }
     .wk small { display: none; }
@@ -586,6 +584,38 @@
   @media (max-width: 680px) { .pj-cards-row { grid-template-columns: 1fr; } .pc { padding: 1.2rem 1.3rem 1.4rem; } .pc h3 { font-size: 1.3rem; } .pc-body { font-size: .98rem; } .pc-mat { font-size: .74rem; } }
   .dcard .face img[src*="svg"] + .cname { display: none; }
   .dcard .face { box-shadow: 0 1px 2px rgba(46,36,39,.06), 0 26px 40px -26px rgba(30,28,28,.35); }
+
+  /* Run stickers: a small sticker on long runs and workouts, shown on hover */
+  .stk-btn { position: absolute; top: 6%; right: 6%; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; color: var(--t); opacity: 0; transform: scale(.7) rotate(-12deg); transition: opacity .35s ease, transform .5s cubic-bezier(.2,.9,.25,1.3), background-color .3s; cursor: pointer; }
+  .stk-btn svg { width: 19px; height: 19px; filter: drop-shadow(0 1px 1.5px rgba(46,22,28,.35)); }
+  .cell:hover .stk-btn, .cell:focus-visible .stk-btn { opacity: 1; transform: none; }
+  .stk-btn:hover { opacity: 1 !important; background: rgba(255,255,255,.16); transform: scale(1.12) rotate(6deg) !important; }
+  @media (hover: none) { .stk-btn { display: none; } }
+  .stk-scrim { position: fixed; inset: 0; z-index: 60; background: rgba(46,22,28,0); transition: background .6s ease; }
+  .stk-scrim.on { background: rgba(46,22,28,.42); }
+  .stk-card { position: fixed; z-index: 61; left: 50%; top: 50%; width: min(28rem, 92vw); max-height: 94vh; overflow-y: auto; transform: translate(-50%, -50%); background: var(--paper); color: var(--ink); border-radius: 18px; padding: 1.6rem 1.8rem 1.7rem; box-shadow: 0 30px 60px -24px rgba(30,10,16,.5); animation: stkin .7s var(--ease) both; }
+  @keyframes stkin { from { opacity: 0; filter: blur(4px); transform: translate(-50%, calc(-50% + 14px)) scale(.97); } to { opacity: 1; filter: none; transform: translate(-50%, -50%); } }
+  .stk-card .when { margin: 0; font-style: italic; color: var(--ink-soft); font-size: .95rem; }
+  .stk-card h3 { font-family: var(--script); font-weight: 400; font-size: 2.6rem; line-height: 1.1; margin: 0 0 1rem; color: var(--plum); }
+  .stk-close { position: absolute; top: .7rem; right: .9rem; background: none; border: 0; font-size: 1.6rem; line-height: 1; color: var(--ink-soft); cursor: pointer; padding: .3rem .5rem; }
+  .stk-close:hover { color: var(--ink); }
+  .stk-stage { position: relative; width: min(100%, 46vh); margin: 0 auto; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; }
+  .stk-stage canvas { display: block; width: 100%; height: 100%; }
+  .stk-stage[data-bg="check"], .stk-bgs [data-bg="check"] { background: repeating-conic-gradient(#E6DED3 0% 25%, #F2EDE6 0% 50%) 0 0 / 20px 20px; }
+  .stk-stage[data-bg="cream"], .stk-bgs [data-bg="cream"] { background: #EAE3DA; }
+  .stk-stage[data-bg="dark"], .stk-bgs [data-bg="dark"] { background: #2A2322; }
+  .stk-making { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-style: italic; color: var(--ink-soft); transition: opacity .4s ease; }
+  .stk-stage.ready .stk-making { opacity: 0; }
+  .stk-stage canvas { opacity: 0; transition: opacity .6s ease; }
+  .stk-stage.ready canvas { opacity: 1; }
+  .stk-bgs { position: absolute; right: .6rem; bottom: .6rem; display: flex; gap: .35rem; }
+  .stk-bgs button { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid rgba(46,36,39,.25); cursor: pointer; }
+  .stk-bgs button[aria-pressed="true"] { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+  .stk-show { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; margin: 1rem 0 0; padding: 0; border: 0; }
+  .stk-show legend { width: 100%; padding: 0; font-size: .85rem; font-style: italic; color: var(--ink-soft); }
+  .stk-show label { display: flex; align-items: center; gap: .5rem; min-height: 40px; cursor: pointer; }
+  .stk-show input { width: 17px; height: 17px; margin: 0; accent-color: var(--plum); }
+  .stk-card .actions { margin-top: 1.1rem; }
 </style>
 </head>
 <body>
@@ -6475,7 +6505,7 @@
         const k = key(d), r = runOn(k), out = d.getMonth() !== view.getMonth();
         const cls = `cell${out ? " out" : ""}${k === key(today) ? " today" : ""}`;
         const label = `${DAYS[d.getDay()]} ${MONTHS[d.getMonth()]} ${d.getDate()}${r ? `: ${r.title}, ${r.miles} miles${r.reflection || r.splits ? ", has a check-in" : ""}` : ""}`;
-        const inside = `${r && (r.reflection || r.splits) ? `<span class="ref-mark" aria-hidden="true"></span>` : ""}<span class="n">${d.getDate()}</span>${r ? `<span class="chip ${esc(r.kind)}${d < today ? " done" : ""}"><b>${r.kind === "lift" ? "lift" : r.kind === "pt" ? "PT" : r.kind === "rest" ? "rest" : esc(r.dist || fmt(r.miles) + " mi")}</b>${WORKOUT[r.kind] ? `<span>${WORKOUT[r.kind]}</span>` : (r.kind === "long" || r.kind === "race") ? `<span>${esc(r.title)}</span>` : ""}</span>` : ""}`;
+        const inside = `${r && (r.reflection || r.splits) ? `<span class="ref-mark" aria-hidden="true"></span>` : ""}${!editing && canStick(r) ? `<span class="stk-btn" data-sticker title="Make a sticker" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M20.5 12A8.5 8.5 0 1 1 12 3.5C12 8.2 15.8 12 20.5 12Z"/><path fill="#fff" fill-opacity=".62" d="M12 3.5C12 8.2 15.8 12 20.5 12C16.6 10.8 13.2 7.4 12 3.5Z"/></svg></span>` : ""}<span class="n">${d.getDate()}</span>${r ? `<span class="chip ${esc(r.kind)}${d < today ? " done" : ""}"><b>${r.kind === "lift" ? "lift" : r.kind === "pt" ? "PT" : r.kind === "rest" ? "rest" : esc(r.dist || fmt(r.miles) + " mi")}</b>${WORKOUT[r.kind] ? `<span>${WORKOUT[r.kind]}</span>` : (r.kind === "long" || r.kind === "race") ? `<span>${esc(r.title)}</span>` : ""}</span>` : ""}`;
         const clickable = (r || (editing && !out));
         const pos = picks.length;
         let ti = hashStr(k) % TILES.length;
@@ -6504,6 +6534,124 @@
   }
   document.getElementById("prev").addEventListener("click", () => { animateGrid = true; view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); });
   document.getElementById("next").addEventListener("click", () => { animateGrid = true; view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); });
+
+  /* ---------- Stickers: long runs and workouts get a small sticker on hover; clicking it makes one ---------- */
+  const STICKER_KINDS = ["long", "workout", "track", "road", "threshold", "race"];
+  const canStick = r => !!r && STICKER_KINDS.includes(r.kind) && +r.miles > 0;
+  const stkShow = { workout: true, distance: true, location: true };
+
+  /* The sticker design. Everything it draws lives here, so the look can change without touching the rest. */
+  function drawSticker(ctx, run, opt) {
+    const W = ctx.canvas.width, H = ctx.canvas.height, cx = W / 2, max = W * .86;
+    ctx.clearRect(0, 0, W, H);
+    ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    const d = parse(run.date);
+    const items = [];
+    const text = (t, size, family, color, extra = {}) => items.push({ t, size, family, color, gap: 0, ...extra });
+    text(`${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`.toUpperCase(), 34, '500 {s}px "EB Garamond"', "#7C6D68", { track: 8 });
+    text(run.title, 200, '{s}px "Pinyon Script"', "#6B3540", { gap: 40 });
+    if (opt.workout && run.dist && run.dist !== run.title) text(run.dist, 62, 'italic {s}px "EB Garamond"', "#2E2427", { gap: 20 });
+    const lower = [];
+    if (opt.distance) lower.push({ t: `${fmt(run.miles)} mi`, size: 104, family: '500 {s}px "EB Garamond"', color: "#2E2427", gap: 44 });
+    if (opt.location && run.location) lower.push({ t: run.location, size: 46, family: 'italic {s}px "EB Garamond"', color: "#7C6D68", gap: lower.length ? 14 : 44 });
+    if (lower.length) { items.push({ rule: true, gap: 44, size: 2 }); items.push(...lower); }
+    items.forEach(it => {
+      if (it.rule) return;
+      ctx.font = it.family.replace("{s}", it.size);
+      const w = ctx.measureText(it.t).width + (it.track || 0) * it.t.length;
+      if (w > max) it.size = Math.floor(it.size * max / w);
+    });
+    const total = items.reduce((h, it) => h + it.gap + it.size, 0);
+    let y = (H - total) / 2;
+    items.forEach(it => {
+      y += it.gap;
+      if (it.rule) { ctx.fillStyle = "#D6A9AC"; ctx.fillRect(cx - 50, y, 100, 2); y += it.size; return; }
+      y += it.size;
+      ctx.font = it.family.replace("{s}", it.size);
+      ctx.fillStyle = it.color;
+      if ("letterSpacing" in ctx) ctx.letterSpacing = (it.track || 0) + "px";
+      ctx.fillText(it.t, cx + (it.track || 0) / 2, y - it.size * .18);
+      if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+    });
+  }
+  const stickerFonts = () => Promise.all(['200px "Pinyon Script"', '500 40px "EB Garamond"', 'italic 40px "EB Garamond"', '40px "EB Garamond"']
+    .map(f => document.fonts.load(f))).catch(() => {});
+
+  let stk = null;
+  function openSticker(tile, k) {
+    if (stk || flip) return;
+    const r = runOn(k), d = parse(k);
+    const scrim = document.createElement("div"); scrim.className = "stk-scrim";
+    const card = document.createElement("div"); card.className = "stk-card";
+    card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true"); card.setAttribute("aria-labelledby", "stk-h");
+    card.innerHTML = `<button type="button" class="stk-close" aria-label="Close">&times;</button>
+      <p class="when">${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}</p>
+      <h3 id="stk-h">${esc(r.title)}</h3>
+      <div class="stk-stage" data-bg="check">
+        <p class="stk-making">Cutting out ${esc(r.title.toLowerCase())}…</p>
+        <canvas width="1080" height="1080" role="img" aria-label="Sticker"></canvas>
+        <div class="stk-bgs" role="group" aria-label="Preview background">
+          <button type="button" data-bg="check" aria-pressed="true" aria-label="Preview on transparent check"></button>
+          <button type="button" data-bg="cream" aria-pressed="false" aria-label="Preview on cream"></button>
+          <button type="button" data-bg="dark" aria-pressed="false" aria-label="Preview on dark"></button>
+        </div>
+      </div>
+      <fieldset class="stk-show"><legend>Show</legend>
+        <label><input type="checkbox" data-show="workout"${stkShow.workout ? " checked" : ""}> Workout</label>
+        <label><input type="checkbox" data-show="distance"${stkShow.distance ? " checked" : ""}> Distance</label>
+        <label><input type="checkbox" data-show="location"${stkShow.location ? " checked" : ""}> Location</label>
+      </fieldset>
+      <div class="actions">
+        <button type="button" class="btn" data-save disabled>Save PNG</button>
+        <button type="button" class="btn ghost" data-share disabled>Share to a story</button>
+      </div>`;
+    document.body.append(scrim, card);
+    requestAnimationFrame(() => scrim.classList.add("on"));
+    const stage = card.querySelector(".stk-stage"), canvas = card.querySelector("canvas");
+    const save = card.querySelector("[data-save]"), share = card.querySelector("[data-share]");
+    const name = `off-the-dome-${k}.png`;
+    let blob = null;
+    const draw = () => {
+      drawSticker(canvas.getContext("2d"), r, stkShow);
+      canvas.setAttribute("aria-label", `Sticker: ${r.title}${r.dist ? ", " + r.dist : ""}, ${fmt(r.miles)} miles${r.location ? ", " + r.location : ""}`);
+      blob = null; save.disabled = share.disabled = true;
+      canvas.toBlob(b => { blob = b; save.disabled = share.disabled = false; }, "image/png");
+    };
+    const download = () => {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    };
+    Promise.all([stickerFonts(), new Promise(res => setTimeout(res, reduce ? 0 : 700))]).then(() => { if (stk && stk.card === card) { draw(); stage.classList.add("ready"); } });
+    save.addEventListener("click", () => blob && download());
+    share.addEventListener("click", async () => {
+      if (!blob) return;
+      const file = new File([blob], name, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) {} }
+      else download();
+    });
+    card.querySelectorAll(".stk-show input").forEach(i => i.addEventListener("change", () => { stkShow[i.dataset.show] = i.checked; if (stage.classList.contains("ready")) draw(); }));
+    card.querySelectorAll(".stk-bgs button").forEach(b => b.addEventListener("click", () => {
+      stage.dataset.bg = b.dataset.bg;
+      card.querySelectorAll(".stk-bgs button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    }));
+    const shut = () => {
+      if (!stk) return;
+      stk = null; removeEventListener("keydown", onKey);
+      scrim.classList.remove("on"); card.style.transition = "opacity .3s ease"; card.style.opacity = "0";
+      setTimeout(() => { scrim.remove(); card.remove(); }, reduce ? 0 : 400);
+      tile.focus({ preventScroll: true });
+    };
+    const onKey = e => { if (e.key === "Escape") shut(); };
+    scrim.addEventListener("click", shut); card.querySelector(".stk-close").addEventListener("click", shut);
+    addEventListener("keydown", onKey);
+    stk = { card, shut };
+    setTimeout(() => card.querySelector(".stk-close").focus({ preventScroll: true }), 50);
+  }
+  grid.addEventListener("click", e => {
+    const b = e.target.closest("[data-sticker]"); if (!b || editing) return;
+    e.stopPropagation(); e.preventDefault();
+    const tile = b.closest("button.cell"); if (tile) openSticker(tile, tile.dataset.k);
+  }, true);
 
   function close() { detail.classList.remove("open"); selected = null; render(); }
 
