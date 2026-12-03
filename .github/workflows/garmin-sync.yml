@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Install the activity file reader
+        run: npm install --no-save --no-package-lock --no-audit --no-fund @garmin/fitsdk@21.223.0 fflate@0.8.3
       - name: Pull runs from Garmin into the calendar
         env:
           GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
@@ -28,7 +30,7 @@ jobs:
         run: |
           git config user.name "garmin-sync"
           git config user.email "actions@users.noreply.github.com"
-          git add index.html data/runs.json
+          git add index.html data/runs.json data/workouts.json
           git diff --cached --quiet && exit 0
           git commit -m "Update runs from Garmin"
           git pull --rebase
