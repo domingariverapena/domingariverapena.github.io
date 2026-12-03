@@ -134,4 +134,3 @@ console.log(`Calendar: ${added} days added, ${updated} days updated, ${data.runs
 await mkdir("data", { recursive: true });
 const runs = [...garminDays.values()].sort((a, b) => b.date.localeCompare(a.date));
 await writeFile("data/runs.json", JSON.stringify({ updated: new Date().toISOString(), runs }, null, 2) + "\n");
-Ok 
