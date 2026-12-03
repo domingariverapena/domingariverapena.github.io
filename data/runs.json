@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T02:02:56.436Z",
+  "updated": "2026-12-03T02:05:17.231Z",
   "runs": [
     {
       "date": "2026-12-02",
@@ -2552,11 +2552,13 @@
     {
       "date": "2024-01-02",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "4 x 1200m",
       "location": "Nakagyo Ward",
       "time": "11:48 AM",
       "miles": 6.46,
-      "pace": "7:15/mi"
+      "pace": "6:05/mi",
+      "dist": "4 x 1200m",
+      "note": "4 x 1200m at 6:05/mi average.\nReps: 5:00, 5:00, 5:00, 5:00"
     },
     {
       "date": "2024-01-01",
@@ -2597,11 +2599,13 @@
     {
       "date": "2023-12-22",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "5 mi tempo",
       "location": "Chiyoda Ward",
       "time": "8:11 AM",
       "miles": 6.43,
-      "pace": "8:23/mi"
+      "pace": "8:24/mi",
+      "dist": "5 mi",
+      "note": "5 mi at 8:24/mi."
     },
     {
       "date": "2023-12-21",
@@ -2615,11 +2619,13 @@
     {
       "date": "2023-12-20",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "16 x 400m",
       "location": "Chiyoda Ward",
       "time": "8:41 AM",
       "miles": 6.97,
-      "pace": "9:19/mi"
+      "pace": "5:32/mi",
+      "dist": "16 x 400m",
+      "note": "16 x 400m at 5:32/mi average.\nReps: 1:28, 1:24, 1:27, 1:22, 1:27, 1:20, 1:23, 1:21, 1:25, 1:22, 1:26, 1:20, 1:24, 1:18, 1:24, 1:16"
     },
     {
       "date": "2023-12-19",
@@ -2795,11 +2801,13 @@
     {
       "date": "2023-11-24",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "5 x 1200m, 600m",
       "location": "Kensington and Chelsea",
       "time": "12:48 PM",
       "miles": 4.51,
-      "pace": "8:22/mi"
+      "pace": "7:43/mi",
+      "dist": "5 x 1200m, 600m",
+      "note": "5 x 1200m, 600m at 7:43/mi average.\nReps: 5:40, 6:01, 6:01, 6:00, 6:04, 2:46"
     },
     {
       "date": "2023-11-23",
@@ -2840,20 +2848,24 @@
     {
       "date": "2023-11-19",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "4 x 1 mi",
       "location": "Southampton",
       "time": "12:44 PM",
       "miles": 4,
-      "pace": "8:03/mi"
+      "pace": "7:39/mi",
+      "dist": "4 x 1 mi",
+      "note": "4 x 1 mi at 7:39/mi average.\nReps: 7:01, 7:10, 7:00, 8:00"
     },
     {
       "date": "2023-11-18",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "5 x 1K, 1 mi",
       "location": "Southampton",
       "time": "2:24 PM",
       "miles": 4.54,
-      "pace": "8:16/mi"
+      "pace": "7:42/mi",
+      "dist": "5 x 1K, 1 mi",
+      "note": "5 x 1K, 1 mi at 7:42/mi average.\nReps: 5:13, 4:58, 5:00, 5:03, 5:00, 7:16"
     },
     {
       "date": "2023-11-17",
@@ -2997,7 +3009,9 @@
       "location": "New York",
       "time": "12:21 PM",
       "miles": 11.01,
-      "pace": "7:16/mi"
+      "pace": "7:16/mi",
+      "long": true,
+      "note": "Mile splits: 8:07, 7:36, 7:24, 7:27, 7:44, 7:35, 7:06, 6:57, 6:44, 6:52, 6:28"
     },
     {
       "date": "2023-10-13",
@@ -3087,7 +3101,9 @@
       "location": "New York",
       "time": "1:02 PM",
       "miles": 10.01,
-      "pace": "7:14/mi"
+      "pace": "7:14/mi",
+      "long": true,
+      "note": "Mile splits: 7:38, 7:33, 7:25, 7:26, 7:23, 7:18, 7:15, 7:01, 6:55, 6:32"
     },
     {
       "date": "2023-09-29",
@@ -3110,11 +3126,13 @@
     {
       "date": "2023-09-26",
       "kind": "easy",
-      "title": "Easy run",
+      "title": "1K, 2 x 800m, 500m, 400m, 2 x 200m",
       "location": "New York",
       "time": "6:00 PM",
       "miles": 6.3,
-      "pace": "9:07/mi"
+      "pace": "5:46/mi",
+      "dist": "1K, 2 x 800m, 500m, 400m, 2 x 200m",
+      "note": "1K, 2 x 800m, 500m, 400m, 2 x 200m at 5:46/mi average.\nReps: 3:36, 2:59, 2:54, 1:39, 1:18, 0:44, 0:44"
     },
     {
       "date": "2023-09-25",
