@@ -1,0 +1,29 @@
+name: Garmin sync
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # every 6 hours
+  workflow_dispatch:          # adds a "Run workflow" button
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pull runs from Garmin
+        env:
+          GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
+        run: node scripts/garmin-sync.mjs
+      - name: Commit updated data
+        run: |
+          git config user.name "garmin-sync"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/runs.json
+          git diff --cached --quiet || git commit -m "Update runs from Garmin"
+          git push
