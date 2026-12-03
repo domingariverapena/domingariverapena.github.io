@@ -339,7 +339,10 @@ for (const g of garminDays.values()) {
   if (g.miles >= LONG) {
     const parts = [];
     if (withReps) parts.push(`Included ${withReps.reps.title} at ${withReps.reps.pace}.`);
-    if (longest.splits?.length) parts.push(`Mile splits: ${longest.splits.join(", ")}`);
+    // Use your watch's laps, so the splits match what Garmin shows. Without laps, fall back to mile-by-mile.
+    const laps = (longest.laps || []).filter(([m]) => m >= 160);
+    if (laps.length >= 3) parts.push(`Splits: ${laps.map(([m, s]) => (Math.abs(m - MI) / MI < 0.03 ? clock(s) : `${(m / MI).toFixed(2)} mi at ${pacePerMi(m, s)}`)).join(", ")}`);
+    else if (longest.splits?.length) parts.push(`Mile splits: ${longest.splits.join(", ")}`);
     if (parts.length) details.set(g.date, { long: true, note: parts.join("\n") });
   } else if (withReps) {
     details.set(g.date, { ...withReps.reps });
