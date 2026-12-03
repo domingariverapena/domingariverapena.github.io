@@ -321,7 +321,6 @@
   .cell.out { opacity: .32; }
   .cell .n { font-size: .95rem; line-height: 1; color: var(--ts, var(--ink-soft)); }
   .cell.today .n { color: var(--t); font-weight: 500; }
-  .cell.today::after { content: ""; position: absolute; top: .72rem; left: 2.05rem; width: 6px; height: 6px; border-radius: 50%; background: var(--t); }
   button.cell { cursor: pointer; }
   .chip { margin-top: auto; padding: 0 0 0 .45rem; border-left: 2px solid color-mix(in srgb, var(--t) 55%, transparent); font-size: .85rem; line-height: 1.25; color: var(--t, var(--ink)); }
   .chip b { font-weight: 500; display: block; font-variant-numeric: tabular-nums; }
@@ -385,7 +384,6 @@
     .chip { padding-left: .3rem; font-size: .75rem; }
     .chip span { display: none; }
     .cell { padding: .4rem .3rem; aspect-ratio: .82 / 1; min-height: 3.6rem; }
-    .cell.today::after { left: 1.5rem; top: .48rem; }
     .cell .n { font-size: .78rem; }
     .wk { font-size: .78rem; }
     .wk small { display: none; }
