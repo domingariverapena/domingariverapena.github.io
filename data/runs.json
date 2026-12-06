@@ -1,6 +1,17 @@
 {
-  "updated": "2026-12-06T13:16:04.275Z",
+  "updated": "2026-12-06T19:09:42.797Z",
   "runs": [
+    {
+      "date": "2026-12-06",
+      "kind": "long",
+      "title": "Long run",
+      "location": "New York",
+      "time": "7:24 AM",
+      "miles": 13.25,
+      "pace": "7:14/mi",
+      "long": true,
+      "note": "Splits: 7:35, 7:03, 6:56, 6:46, 6:38, 6:39, 7:03, 7:11, 7:52, 7:38, 7:27, 7:36, 7:27, 0.25 mi at 7:40/mi"
+    },
     {
       "date": "2026-12-04",
       "kind": "easy",
