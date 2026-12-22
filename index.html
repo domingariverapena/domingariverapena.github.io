@@ -583,6 +583,10 @@
   .pj-photos { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.6rem, 1.6vw, 1rem); margin: 0 0 2rem; }
   .pj-photos img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; border-radius: 2px; }
   .pj-body { max-width: 38rem; margin: 0; font-size: 1.12rem; line-height: 1.7; }
+  .pj-deck-cover { width: 100%; height: auto; display: block; margin: 0 0 2rem; border-radius: 2px; }
+  .pj-deck-link { display: inline-flex; min-height: 44px; align-items: center; margin-top: .75rem; color: var(--plum); text-decoration: underline; text-underline-offset: .25em; }
+  .pj-deck-link:hover { text-decoration-thickness: 2px; }
+  .pj-deck-link:focus-visible { outline: 2px solid var(--plum); outline-offset: 3px; }
   /* Placards, as they sat on the black acrylic lids */
   .pj-cards { margin-top: 4rem; }
   .pj-label { font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 1.4rem; }
@@ -784,6 +788,13 @@
           </figure>
           </div>
         </div>
+      </article>
+      <article class="pj" id="bandit-for-the-long-run">
+        <p class="pj-kicker reveal"><span>02</span>2026 &middot; Independent concept</p>
+        <h2 class="pj-title reveal">Bandit: For the Long Run</h2>
+        <img class="pj-deck-cover reveal" src="bandit-for-the-long-run.webp" alt="Cover of the Bandit: For the Long Run pitch deck" width="1280" height="720" loading="lazy">
+        <p class="pj-body reveal">An independent campaign concept about what keeps runners running. It follows a first-time runner through a training block and brings the body behind the miles into focus through film and sports medicine partnerships.</p>
+        <a class="pj-deck-link reveal" href="bandit-for-the-long-run.pdf" type="application/pdf">View the deck (PDF)</a>
       </article>
     </div>
   </section>
@@ -2193,3 +2204,4 @@
 </script>
 </body>
 </html>
+
