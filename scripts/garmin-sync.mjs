@@ -296,14 +296,14 @@ async function fetchGarmin() {
   try { const a=JSON.parse(text); token=typeof a==='string' ? a : a.access_token ?? a.accessToken ?? a.token ?? a.jwt; }
   catch { token=text.replace(/^Bearer\s+/i,''); }
   if (!token) throw Error('Garmin token response was missing a token');
-  const headers = {Authorization:`Bearer ${token}`, Accept:'application/json'};
+  const headers = {Authorization:`Bearer ${token}`};
   const days = new Map();
   const seen = new Set();
   const listDeadline=Date.now()+90_000;
   for (let start=0;;start+=100) {
     if (Date.now()>listDeadline || start>=25_000) throw Error('Activity history listing exceeded this run’s safety bound');
     const params = new URLSearchParams({start:String(start),limit:'100',sortOrder:'desc',excludeChildren:'false'});
-    const r = await request(`/activitylist-service/activities/search/activities?${params}`,{headers});
+    const r = await request(`/activitylist-service/activities/search/activities?${params}`,{headers:{...headers,Accept:'application/json'}});
     if (!r.ok) throw Error(`Garmin activity list: HTTP ${r.status}`);
     const result=await r.json();
     if (!Array.isArray(result)) throw Error('Garmin activity list had unexpected format');
