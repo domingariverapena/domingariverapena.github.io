@@ -1,15 +1,7 @@
-// Pulls every run from the Garmin Connect Personal API and adds it to the
-// run calendar on the site (the run-data block inside index.html).
-// Runs inside GitHub Actions. The key comes from the GARMIN_API_KEY repository secret.
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { Decoder, Stream } from "@garmin/fitsdk";
-import { unzipSync } from "fflate";
-
-// Set to false to keep Garmin from adding a location to calendar days.
-const ADD_LOCATION = true;
-// The calendar shows runs from this day on. Older runs stay saved in data/workouts.json.
-const CALENDAR_START = "2026-09-30";
-
+// User-owned Garmin Personal API sync. Only derived calendar fields are written.
+import { readFile, writeFile } from 'node:fs/promises';
+import { Decoder, Stream } from '@garmin/fitsdk';
+import { unzipSync } from 'fflate';
 const MI = 1609.344;
 
 // ---------- Reading activity files: workouts (reps from laps) and long runs (mile splits) ----------
@@ -34,20 +26,7 @@ function readFit(u8) {
     s: l.totalTimerTime ?? l.totalElapsedTime ?? 0,
     intensity: l.intensity, // "active", "rest", "warmup", "cooldown", "recovery" on structured workouts
   })).filter((l) => l.m > 0 && l.s > 0);
-  // Running time only: a pause (time passes, distance doesn't) is left out of the splits.
-  const records = [];
-  let moving = 0, prev = null;
-  for (const r of messages.recordMesgs || []) {
-    if (r.distance == null || !r.timestamp) continue;
-    const t = new Date(r.timestamp).getTime() / 1000;
-    if (prev) {
-      const dt = t - prev.t, dd = r.distance - prev.d;
-      if (!(dt > 5 && dd < 5)) moving += dt;
-    }
-    prev = { t, d: r.distance };
-    records.push({ d: r.distance, t: moving });
-  }
-  return { laps, records };
+  return laps;
 }
 
 // ---------- formatting ----------
@@ -202,270 +181,140 @@ function describeReps(blocks) {
   };
 }
 
-// ---------- long runs: mile splits from the GPS/footpod record stream ----------
-function mileSplits(records, laps) {
-  const splits = [];
-  if (records.length > 10) {
-    let mark = MI, last = records[0].t, prev = records[0];
-    for (const r of records) {
-      while (r.d >= mark) {
-        const frac = (mark - prev.d) / Math.max(r.d - prev.d, 0.001);
-        const at = prev.t + frac * (r.t - prev.t);
-        splits.push(at - last); last = at; mark += MI;
-      }
-      prev = r;
+
+const RUN_BLOCK = /(^[\t ]*<script id="run-data"[^>]*>)([\s\S]*?)(<\/script>)/m;
+const BASE = 'https://personal.connectapi.garmin.com';
+const FIRST_NEW_DAY = '2026-12-16';
+const LONG = 10; // retained from the existing sync
+const outputFields = new Set(['date','kind','title','miles','pace','dist','splits']);
+
+function untrustedDate(a) {
+  const d = typeof a.startTimeLocal === 'string' ? a.startTimeLocal.slice(0,10) : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  const utc = new Date(`${d}T00:00:00Z`);
+  return Number.isFinite(+utc) && utc.toISOString().slice(0,10) === d ? d : '';
+}
+function sanitizeExisting(row) {
+  delete row.location;
+  delete row.time;
+  if (row.kind === 'easy') {
+    delete row.pace;
+    delete row.dist;
+    delete row.splits;
+  }
+}
+function makeEntry(date, day) {
+  if (!day.length || day.some(x => !Array.isArray(x.laps) || !x.laps.length)) return null;
+  const meters = day.reduce((n,x)=>n+x.meters,0), duration = day.reduce((n,x)=>n+x.duration,0);
+  if (!(meters>0 && duration>0)) return null;
+  const miles = Math.round((meters/MI)*100)/100;
+  const isLong = meters/MI >= LONG;
+  const allLaps = day.flatMap(x=>x.laps);
+  const blocks = day.map(x=>findReps(x.laps)).find(x=>x?.length);
+  const rep = blocks && describeReps(blocks);
+  const isTrack = day.some(x=>x.track);
+  const kind = isLong ? 'long' : rep && isTrack ? 'track' : rep ? 'workout' : 'easy';
+  const title = {long:'Long run',track:'Track',workout:'Workout',easy:'Easy run'}[kind];
+  const entry = {date,kind,title,miles};
+  if (isLong) {
+    const laps = allLaps.map(l => Math.abs(l.m-MI)/MI<.03 ? clock(l.s) : `${(l.m/MI).toFixed(2)} mi at ${pacePerMi(l.m,l.s)}`);
+    entry.pace = pacePerMi(meters,duration);
+    entry.splits = `${miles.toFixed(2)} miles total\nSplits: ${laps.join(', ')}`;
+  } else if (rep) {
+    entry.dist = rep.dist;
+    entry.pace = rep.pace;
+    entry.splits = `${miles.toFixed(2)} miles total\n${rep.note}`;
+  }
+  if (Object.keys(entry).some(k=>!outputFields.has(k))) throw Error('Unexpected calendar field');
+  return entry;
+}
+function patchCalendar(html, add) {
+  const found = html.match(RUN_BLOCK);
+  if (!found) throw Error('Calendar JSON not found');
+  const data = JSON.parse(found[2]);
+  if (!Array.isArray(data.runs)) throw Error('Calendar entries not found');
+  const known = new Set(data.runs.map(r=>r.date));
+  for (const row of data.runs) sanitizeExisting(row);
+  for (const row of add) {
+    if (known.has(row.date)) continue;
+    known.add(row.date);
+    data.runs.push(row);
+  }
+  const encoded = JSON.stringify(data,null,2).replaceAll('<','\\u003c');
+  return html.replace(RUN_BLOCK,(_,open,_old,close)=>`${open}\n${encoded}\n${close}`);
+}
+async function fetchGarmin() {
+  const key = process.env.GARMIN_API_KEY;
+  if (!key) throw Error('Garmin secret is missing or expired');
+  const request = (path, args) => fetch(`${BASE}${path}`,{...args,redirect:'error',signal:AbortSignal.timeout(30000)});
+  const auth = await request('/personalapitoken-service/personal-api/personal-api-key/token',{method:'POST',headers:{Authorization:`ApiKey ${key}`}});
+  if (!auth.ok) throw Error(`Garmin token request: HTTP ${auth.status}`);
+  const text = (await auth.text()).trim();
+  let token;
+  try { const a=JSON.parse(text); token=typeof a==='string' ? a : a.access_token ?? a.accessToken ?? a.token ?? a.jwt; }
+  catch { token=text.replace(/^Bearer\s+/i,''); }
+  if (!token) throw Error('Garmin token response was missing a token');
+  const headers = {Authorization:`Bearer ${token}`};
+  const days = new Map();
+  const seen = new Set();
+  const startDate = new Date(Date.now()-30*86400000).toISOString().slice(0,10);
+  for (let start=0;start<200;start+=100) {
+    const params = new URLSearchParams({start:String(start),limit:'100',startDate,activityType:'running',sortOrder:'desc',excludeChildren:'false'});
+    const r = await request(`/activitylist-service/activities/search/activities?${params}`,{headers});
+    if (!r.ok) throw Error(`Garmin activity list: HTTP ${r.status}`);
+    const result=await r.json();
+    if (!Array.isArray(result)) throw Error('Garmin activity list had unexpected format');
+    for (const a of result) {
+      const type=a.activityType?.typeKey||'';
+      if (!/run/i.test(type)||/multi_sport/i.test(type)) continue;
+      const day=untrustedDate(a), id=a.activityId;
+      if (!day || day<FIRST_NEW_DAY || !Number.isSafeInteger(id)||id<=0||seen.has(id)) continue;
+      if (!Number.isFinite(a.distance)||a.distance<=0||!Number.isFinite(a.duration)||a.duration<=0) continue;
+      seen.add(id);
+      if (!days.has(day)) days.set(day,[]);
+      days.get(day).push({id,meters:a.distance,duration:a.duration,track:/track/i.test(type)});
     }
-  } else if (laps.every((l) => Math.abs(l.m - MI) / MI < 0.03 || l === laps[laps.length - 1])) {
-    for (const l of laps) if (Math.abs(l.m - MI) / MI < 0.03) splits.push(l.s);
+    if (result.length<100) break;
   }
-  return splits.map(clock);
+  return {days,async fill(activity) {
+    const r=await request(`/download-service/files/activity/${activity.id}`,{headers});
+    if (r.status===429) throw Error('Garmin rate limited this sync; calendar left unchanged');
+    if (!r.ok) return false;
+    try { activity.laps=readFit(fitBytes(await r.arrayBuffer())); }
+    catch { return false; } // do not print user data from FIT errors
+    return activity.laps.length>0;
+  }};
 }
-
-const BASE = "https://personal.connectapi.garmin.com";
-const KEY = process.env.GARMIN_API_KEY;
-if (!KEY) throw new Error("GARMIN_API_KEY secret is missing");
-
-// 1. Trade the personal API key for a short-lived access token.
-const tokenRes = await fetch(
-  `${BASE}/personalapitoken-service/personal-api/personal-api-key/token`,
-  { method: "POST", headers: { Authorization: `ApiKey ${KEY}` } }
-);
-if (!tokenRes.ok) throw new Error(`Token request failed: HTTP ${tokenRes.status}`);
-// The reply may be JSON or the bare token as plain text, so handle both.
-const tokenText = (await tokenRes.text()).trim();
-let token;
-try {
-  const parsed = JSON.parse(tokenText);
-  token = typeof parsed === "string" ? parsed
-    : parsed.access_token ?? parsed.accessToken ?? parsed.token ?? parsed.jwt;
-} catch {
-  token = tokenText.replace(/^Bearer\s+/i, "");
-}
-if (!token) throw new Error("Could not find the access token in Garmin's reply");
-
-// 2. Page through the whole history, 100 at a time. Everything is fetched,
-// then anything that is a run (road, treadmill, trail, track, indoor, virtual) is kept.
-const all = [];
-for (let start = 0; ; start += 100) {
-  const params = new URLSearchParams({ start: String(start), limit: "100", sortOrder: "desc", excludeChildren: "false" });
-  const res = await fetch(`${BASE}/activitylist-service/activities/search/activities?${params}`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-  });
-  if (!res.ok) throw new Error(`Activity list failed: HTTP ${res.status}`);
-  const page = await res.json();
-  all.push(...page);
-  if (page.length < 100) break;
-}
-const typeCounts = {};
-for (const a of all) { const k = a.activityType?.typeKey || "unknown"; typeCounts[k] = (typeCounts[k] || 0) + 1; }
-console.log(`Garmin has ${all.length} activities. By type: ${JSON.stringify(typeCounts)}`);
-const isRun = (a) => /run/i.test(a.activityType?.typeKey || "") && !/multi_sport/i.test(a.activityType?.typeKey || "");
-const activities = all.filter(isRun);
-const yearCounts = {};
-for (const a of activities) { const y = (a.startTimeLocal || "").slice(0, 4); yearCounts[y] = (yearCounts[y] || 0) + 1; }
-console.log(`Runs kept: ${activities.length}. By year: ${JSON.stringify(yearCounts)}`);
-
-// 3. Helpers.
-const paceText = (secPerMi) => {
-  if (!secPerMi || !isFinite(secPerMi)) return "";
-  let m = Math.floor(secPerMi / 60), s = Math.round(secPerMi % 60);
-  if (s === 60) { m += 1; s = 0; }
-  return `${m}:${String(s).padStart(2, "0")}/mi`;
-};
-const clockText = (local) => {
-  const [h, m] = local.slice(11, 16).split(":").map(Number);
-  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
-};
-// Garmin names runs after the place, e.g. "New York Running".
-const placeFrom = (name = "") => {
-  const m = name.match(/^(.*\S)\s+(Running|Run|Trail Running|Treadmill Running|Track Running)$/i);
-  return m ? m[1] : "";
-};
-
-// 4. Group runs by day (two runs on one day become one calendar entry).
-const byDay = new Map();
-for (const a of activities) {
-  if (!a.startTimeLocal || !a.distance) continue;
-  const day = a.startTimeLocal.slice(0, 10);
-  if (!byDay.has(day)) byDay.set(day, []);
-  byDay.get(day).push(a);
-}
-
-const garminDays = new Map();
-for (const [day, list] of byDay) {
-  list.sort((x, y) => x.startTimeLocal.localeCompare(y.startTimeLocal));
-  const meters = list.reduce((s, a) => s + a.distance, 0);
-  const secs = list.reduce((s, a) => s + (a.duration || 0), 0);
-  const main = list.reduce((x, y) => (y.distance > x.distance ? y : x));
-  const miles = meters / MI;
-  const isRace = list.some((a) => a.eventType?.typeKey === "race");
-  const isTrack = list.some((a) => /track/.test(a.activityType?.typeKey || ""));
-  const kind = isRace ? "race" : isTrack ? "track" : miles >= 10 ? "long" : "easy";
-  const title = isRace ? (main.activityName || "Race")
-    : { track: "Track", long: "Long run", easy: "Easy run" }[kind];
-  garminDays.set(day, {
-    ids: list.map((a) => a.activityId),
-    date: day,
-    kind,
-    title,
-    location: ADD_LOCATION ? placeFrom(main.activityName) : "",
-    time: clockText(list[0].startTimeLocal),
-    miles: Math.round(miles * 100) / 100,
-    pace: paceText(secs / miles),
-  });
-}
-
-// 5. Read the activity file for each run once, and remember the result in data/workouts.json.
-for (const day of [...garminDays.keys()]) if (day < CALENDAR_START) garminDays.delete(day);
-let cache = {};
-try { cache = JSON.parse(await readFile("data/workouts.json", "utf8")); } catch {}
-const PER_SYNC = 200; // new files read per sync; older history fills in over a few syncs
-const todo = [...garminDays.values()].sort((a, b) => b.date.localeCompare(a.date))
-  .flatMap((g) => g.ids).filter((id) => !cache[id] || !(cache[id].laps || cache[id].error));
-let read = 0, failed = 0;
-for (const id of todo.slice(0, PER_SYNC)) {
-  const res = await fetch(`${BASE}/download-service/files/activity/${id}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (res.status === 429) { console.log("Garmin asked to slow down; the rest will be read next sync"); break; }
-  if (!res.ok) { cache[id] = { error: res.status }; failed++; continue; }
-  try {
-    const { laps, records } = readFit(fitBytes(await res.arrayBuffer()));
-    // Keep the laps themselves, so how workouts are read can improve without downloading again.
-    cache[id] = {
-      laps: laps.map((l) => (l.intensity ? [Math.round(l.m), Math.round(l.s * 10) / 10, l.intensity] : [Math.round(l.m), Math.round(l.s * 10) / 10])),
-      splits: mileSplits(records, laps),
-    };
-    read++;
-  } catch (e) {
-    cache[id] = { error: String(e.message).slice(0, 80) }; failed++;
+async function main() {
+  const args=process.argv.slice(2);
+  if (args[0]==='--fixture') {
+    if (args.length!==4) throw Error('Expected --fixture JSON HTML OUTPUT');
+    const fixture=JSON.parse(await readFile(args[1],'utf8'));
+    const html=await readFile(args[2],'utf8');
+    const entries=fixture.map(({date,activities})=>makeEntry(date,activities)).filter(Boolean);
+    await writeFile(args[3],patchCalendar(html,entries));
+    return;
   }
-  await new Promise((r) => setTimeout(r, 200));
-}
-console.log(`Activity files: ${read} read, ${failed} skipped, ${Math.max(todo.length - PER_SYNC, 0)} left for later syncs`);
-
-// Turn what was read into calendar details: workouts get each rep, long runs get mile splits.
-const LONG = 10;
-const details = new Map();
-for (const g of garminDays.values()) {
-  const found = g.ids.map((id) => cache[id]).filter((c) => c && c.laps).map((c) => {
-    const blocks = findReps(c.laps.map(([m, s, intensity]) => ({ m, s, intensity })));
-    return { ...c, reps: blocks ? describeReps(blocks) : null };
-  });
-  if (!found.length) continue;
-  const withReps = found.find((c) => c.reps);
-  const longest = found.reduce((a, b) => ((b.splits?.length || 0) > (a.splits?.length || 0) ? b : a));
-  if (g.miles >= LONG) {
-    const parts = [];
-    if (withReps) parts.push(`Included ${withReps.reps.title} at ${withReps.reps.pace}.`);
-    // Use your watch's laps, so the splits match what Garmin shows. Without laps, fall back to mile-by-mile.
-    const laps = (longest.laps || []).filter(([m]) => m >= 160);
-    if (laps.length >= 3) parts.push(`Splits: ${laps.map(([m, s]) => (Math.abs(m - MI) / MI < 0.03 ? clock(s) : `${(m / MI).toFixed(2)} mi at ${pacePerMi(m, s)}`)).join(", ")}`);
-    else if (longest.splits?.length) parts.push(`Mile splits: ${longest.splits.join(", ")}`);
-    if (parts.length) details.set(g.date, { long: true, note: parts.join("\n") });
-  } else if (withReps) {
-    details.set(g.date, { ...withReps.reps });
+  if (args.length) throw Error('Unsupported arguments');
+  const html=await readFile('index.html','utf8');
+  const match=html.match(RUN_BLOCK);
+  if (!match) throw Error('Calendar JSON not found');
+  const known=new Set(JSON.parse(match[2]).runs.map(x=>x.date));
+  const {days,fill}=await fetchGarmin();
+  const added=[];
+  let awaiting=0;
+  for (const [date,activities] of [...days.entries()].sort()) {
+    if (known.has(date)) continue;
+    let ok=true;
+    for (const activity of activities) {
+      if (!(await fill(activity))) {ok=false; break;}
+    }
+    const entry=ok ? makeEntry(date,activities) : null;
+    if (!entry) {awaiting++;continue;}
+    added.push(entry);
   }
+  const next=patchCalendar(html,added);
+  if (next!==html) await writeFile('index.html',next);
+  console.log(`Calendar: ${added.length} new days; ${awaiting} awaiting lap data`);
 }
-
-// 6. Merge into the calendar data in index.html.
-const html = await readFile("index.html", "utf8");
-const re = /(<script id="run-data"[^>]*>)([\s\S]*?)(<\/script>)/;
-const found = html.match(re);
-if (!found) throw new Error("Could not find the run-data block in index.html");
-const data = JSON.parse(found[2]);
-
-const RUN_KINDS = new Set(["easy", "track", "road", "threshold", "long", "race", "workout"]);
-const byDate = new Map(data.runs.map((r) => [r.date, r]));
-let added = 0, updated = 0;
-
-for (const [day, g] of garminDays) {
-  const mine = byDate.get(day);
-  const { ids, ...entry } = g;
-  if (!mine) { byDate.set(day, entry); added++; continue; }
-  const before = JSON.stringify(mine);
-  if (mine.kind === "rest") {
-    // A logged rest day that has a Garmin run: it was a run after all. Keep any notes.
-    Object.assign(mine, { ...entry, note: mine.note, reflection: mine.reflection });
-    for (const k of ["note", "reflection"]) if (mine[k] === undefined) delete mine[k];
-  } else if (RUN_KINDS.has(mine.kind)) {
-    // Your entry wins for words; Garmin wins for miles; blanks get filled.
-    mine.miles = g.miles;
-    if (!mine.pace) mine.pace = g.pace;
-    if (!mine.time) mine.time = g.time;
-    if (!mine.location && ADD_LOCATION) mine.location = g.location;
-  } else {
-    // Lift or PT day with a run on it too: keep the entry, add the miles.
-    mine.miles = g.miles;
-    if (!mine.pace) mine.pace = g.pace;
-  }
-  if (JSON.stringify(mine) !== before) updated++;
-}
-
-// 7. Paces for workouts and long runs go in "splits", shown on the back of the tile when you click it.
-// Your own note and check-in are never changed.
-for (const e of byDate.values()) {
-  // Undo the earlier layout, where details were added to the note.
-  if ("myNote" in e) { if (e.myNote) e.note = e.myNote; else delete e.note; delete e.myNote; }
-}
-for (const [day, g] of garminDays) {
-  const e = byDate.get(day), d = details.get(day);
-  if (!e || ["rest", "lift", "pt"].includes(e.kind)) continue;
-  // Workouts this sync named itself are marked "auto", so they can be renamed as the reading improves.
-  const auto = e.auto || (e.kind === "workout" && e.title && e.title === e.dist);
-  if (!d) {
-    delete e.splits;
-    if (auto) { Object.assign(e, { kind: g.kind, title: g.title, pace: g.pace }); delete e.dist; delete e.auto; }
-    continue;
-  }
-  if (!d.long && (e.kind === "easy" || auto)) {
-    // A run Garmin filed as easy turned out to be a workout.
-    Object.assign(e, { kind: "workout", title: d.title, dist: d.dist, auto: true });
-  }
-  if (!d.long && (!e.pace || e.kind === "workout")) e.pace = d.pace;
-  e.splits = `${g.miles.toFixed(2)} miles total\n${d.note}`;
-}
-
-// Your corrections in data/edits.json always win, e.g. { "2026-12-02": { "kind": "workout" } }.
-let edits = {};
-try { edits = JSON.parse(await readFile("data/edits.json", "utf8")); } catch {}
-for (const [day, change] of Object.entries(edits)) {
-  if (day.startsWith("_")) continue;
-  const e = Object.assign(byDate.get(day) || { date: day }, change);
-  for (const [k, v] of Object.entries(change)) if (v === "") delete e[k]; // "" clears a field
-  byDate.set(day, e);
-}
-
-data.runs = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
-data.runs = data.runs.filter((r) => r.date >= CALENDAR_START);
-
-// One-time changes to the page so tiles with splits get the folded corner and flip over to show them.
-// Each is skipped once it has been applied.
-const SPLITS_CSS = '  .tf-back .splits { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.45rem); line-height: 1.5; font-style: italic; font-variant-numeric: tabular-nums; white-space: pre-line; text-align: center; }\n  .tf-back .felt + .splits { margin-top: 1.4rem; }\n  .tf-back { overflow-y: auto; justify-content: safe center; }\n';
-const PATCHES = [
-  ['${r.reflection ? ", has a check-in" : ""}', '${r.reflection || r.splits ? ", has a check-in" : ""}'],
-  ['${r && r.reflection ? `<span class="ref-mark"', '${r && (r.reflection || r.splits) ? `<span class="ref-mark"'],
-  ['(!editing && r && r.reflection) ? flipOpen', '(!editing && r && (r.reflection || r.splits)) ? flipOpen'],
-  ['<p class="felt">${esc(r.reflection)}</p></div>`;', '${r.reflection ? `<p class="felt">${esc(r.reflection)}</p>` : ""}${r.splits ? `<p class="splits">${esc(r.splits)}</p>` : ""}</div>`;'],
-  // Earlier splits styles, swapped for the current one.
-  ['  .tf-back .splits { margin: 1rem 0 0; font-size: clamp(.95rem, 2.6vw, 1.05rem); line-height: 1.55; font-variant-numeric: tabular-nums; white-space: pre-line; }\n  .tf-back .felt + .splits { padding-top: .9rem; border-top: 1px solid rgba(58,31,38,.18); }\n  .tf-back .splits:first-child { margin-top: 0; }\n  .tf-back { overflow-y: auto; }\n', SPLITS_CSS],
-  ['  .tf-back .splits { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.45rem); line-height: 1.5; font-style: italic; font-variant-numeric: tabular-nums; white-space: pre-line; }\n  .tf-back .felt + .splits { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid rgba(58,31,38,.18); }\n  .tf-back { overflow-y: auto; justify-content: safe center; }\n', SPLITS_CSS],
-  ['  .tf-back .felt { margin: 0;', SPLITS_CSS + '  .tf-back .felt { margin: 0;'],
-  // The flipped card grows to fit what is on it, so the margin is even on every side.
-  ['const W = Math.min(440, innerWidth * .84), H = Math.min(Math.max(W * .7, 260), innerHeight * .7);', 'const W = Math.min(440, innerWidth * .84); let H = Math.min(Math.max(W * .7, 260), innerHeight * .7);'],
-  ['const x = (innerWidth - W) / 2, y = (innerHeight - H) / 2;', 'const x = (innerWidth - W) / 2; let y = (innerHeight - H) / 2;'],
-  ['const from = `translate(${rect.left', 'let from = `translate(${rect.left'],
-  ['document.body.append(scrim, card); tile.classList.add("flipping");', 'document.body.append(scrim, card); tile.classList.add("flipping");\n    { const fit = Math.min(card.querySelector(".tf-back").scrollHeight, innerHeight * .88); if (fit > H) { H = fit; y = (innerHeight - H) / 2; card.style.top = y + "px"; card.style.height = H + "px"; from = `translate(${rect.left + rect.width / 2 - (x + W / 2)}px, ${rect.top + rect.height / 2 - (y + H / 2)}px) scale(${rect.width / W}, ${rect.height / H}) rotate(${rot})`; card.style.transform = from; } }'],
-];
-let page = html;
-for (const [from, to] of PATCHES) if (!page.includes(to) && page.includes(from)) page = page.replace(from, to);
-const out = page.replace(re, (_, open, _old, close) => `${open}\n${JSON.stringify(data, null, 2)}\n${close}`);
-if (out !== html) await writeFile("index.html", out);
-console.log(`Calendar: ${added} days added, ${updated} days updated, ${data.runs.length} total`);
-
-// 8. Also keep a plain list of every run for other uses (like the split stickers).
-await mkdir("data", { recursive: true });
-const runs = [...garminDays.values()].map(({ ids, ...r }) => ({ ...r, ...(details.get(r.date) || {}) }))
-  .sort((a, b) => b.date.localeCompare(a.date));
-await writeFile("data/workouts.json", JSON.stringify(cache) + "\n");
-await writeFile("data/runs.json", JSON.stringify({ updated: new Date().toISOString(), runs }, null, 2) + "\n");
+await main();
