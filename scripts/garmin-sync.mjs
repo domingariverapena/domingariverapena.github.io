@@ -1,5 +1,6 @@
 // User-owned Garmin Personal API sync. Only derived calendar fields are written.
 import { readFile, writeFile } from 'node:fs/promises';
+import { isAbsolute, resolve, relative } from 'node:path';
 import { Decoder, Stream } from '@garmin/fitsdk';
 import { unzipSync } from 'fflate';
 const MI = 1609.344;
@@ -24,6 +25,8 @@ function readFit(u8) {
   const laps = (messages.lapMesgs || []).map((l) => ({
     m: l.totalDistance || 0,
     s: l.totalTimerTime ?? l.totalElapsedTime ?? 0,
+    trigger: l.lapTrigger,
+    step: l.wktStepIndex,
     intensity: l.intensity, // "active", "rest", "warmup", "cooldown", "recovery" on structured workouts
   })).filter((l) => l.m > 0 && l.s > 0);
   return laps;
@@ -87,10 +90,22 @@ function nameSet(labels) {
 const WALK = 660;          // slower than 11:00/mi is a walk or standing rest, not running
 const WORKOUT_PACE = 465;  // reps averaging slower than 7:45/mi aren't a workout (unless it's a structured workout on the watch)
 
-function findReps(laps) {
-  if (laps.length < 3) return null;
+function findReps(laps, { markedOnly = false } = {}) {
+  if (!laps.length) return null;
   const perMi = (l) => (l.s / l.m) * MI;
   const structured = laps.some((l) => l.intensity === "active") && laps.some((l) => l.intensity && l.intensity !== "active");
+  if (structured) {
+    const reps=[];
+    laps.forEach((l,i)=>{
+      if (l.intensity!=='active') return;
+      const last=laps[i-1];
+      if (reps.length && last?.intensity==='active' && last.step===l.step) {
+        reps.at(-1).m+=l.m; reps.at(-1).s+=l.s;
+      } else reps.push({m:l.m,s:l.s});
+    });
+    return reps.length ? reps : null;
+  }
+  if (markedOnly || laps.length<3) return null;
   const resting = laps.map((l) => l.m < 50 || perMi(l) > WALK);
   let fast, cut = null;
   if (structured) {
@@ -184,8 +199,11 @@ function describeReps(blocks) {
 
 const RUN_BLOCK = /(^[\t ]*<script id="run-data"[^>]*>)([\s\S]*?)(<\/script>)/m;
 const BASE = 'https://personal.connectapi.garmin.com';
-const FIRST_NEW_DAY = '2026-12-16';
-const LONG = 10; // retained from the existing sync
+const FIRST_MARKED_DAY = '2026-12-22';
+const MAX_DOWNLOADS = 130;
+const MAX_DOWNLOAD_WINDOW = 8 * 60 * 1000;
+const editFields = ['kind','title','note','reflection','miles','pace','dist','splits'];
+const LONG = 8; // strictly above eight miles
 const outputFields = new Set(['date','kind','title','miles','pace','dist','splits']);
 
 function untrustedDate(a) {
@@ -204,14 +222,14 @@ function sanitizeExisting(row) {
   }
 }
 function makeEntry(date, day) {
-  if (!day.length || day.some(x => !Array.isArray(x.laps) || !x.laps.length)) return null;
+  if (!day.length || day.some(x => !Array.isArray(x.laps))) return null;
   const meters = day.reduce((n,x)=>n+x.meters,0), duration = day.reduce((n,x)=>n+x.duration,0);
   if (!(meters>0 && duration>0)) return null;
   const miles = Math.round((meters/MI)*100)/100;
-  const isLong = meters/MI >= LONG;
+  const isLong = meters > LONG * MI + 0.01;
   const allLaps = day.flatMap(x=>x.laps);
-  const blocks = day.map(x=>findReps(x.laps)).find(x=>x?.length);
-  const rep = blocks && describeReps(blocks);
+  const blocks = day.flatMap(x=>findReps(x.laps,{markedOnly:true}) ?? []);
+  const rep = blocks.length ? describeReps(blocks) : null;
   const isTrack = day.some(x=>x.track);
   const kind = isLong ? 'long' : rep && isTrack ? 'track' : rep ? 'workout' : 'easy';
   const title = {long:'Long run',track:'Track',workout:'Workout',easy:'Easy run'}[kind];
@@ -219,7 +237,7 @@ function makeEntry(date, day) {
   if (isLong) {
     const laps = allLaps.map(l => Math.abs(l.m-MI)/MI<.03 ? clock(l.s) : `${(l.m/MI).toFixed(2)} mi at ${pacePerMi(l.m,l.s)}`);
     entry.pace = pacePerMi(meters,duration);
-    entry.splits = `${miles.toFixed(2)} miles total\nSplits: ${laps.join(', ')}`;
+    if (laps.length) entry.splits = `${miles.toFixed(2)} miles total\nLaps: ${laps.join(', ')}`;
   } else if (rep) {
     entry.dist = rep.dist;
     entry.pace = rep.pace;
@@ -228,18 +246,42 @@ function makeEntry(date, day) {
   if (Object.keys(entry).some(k=>!outputFields.has(k))) throw Error('Unexpected calendar field');
   return entry;
 }
-function patchCalendar(html, add) {
+function patchCalendar(html, add, edits = {}) {
   const found = html.match(RUN_BLOCK);
   if (!found) throw Error('Calendar JSON not found');
   const data = JSON.parse(found[2]);
   if (!Array.isArray(data.runs)) throw Error('Calendar entries not found');
-  const known = new Set(data.runs.map(r=>r.date));
+  const known = new Map(data.runs.map(r=>[r.date,r]));
   for (const row of data.runs) sanitizeExisting(row);
   for (const row of add) {
-    if (known.has(row.date)) continue;
-    known.add(row.date);
+    const existing=known.get(row.date);
+    if (existing) {
+      // Update only an existing easy run newly qualified as long; keep authored text.
+      if (row.kind !== 'long' || existing.kind !== 'easy' || !(Number(existing.miles)>LONG)) continue;
+      existing.kind='long';
+      if (/^easy( run)?$/i.test(existing.title??'')) existing.title='Long run';
+      if (row.splits) existing.splits=row.splits;
+      if (row.pace) existing.pace=row.pace;
+      continue;
+    }
+    known.set(row.date,row);
     data.runs.push(row);
   }
+  // Preserve explicit owner edits, but never allow location or start-time fields.
+  const rows = new Map(data.runs.map(row => [row.date, row]));
+  for (const [date, change] of Object.entries(edits)) {
+    if (untrustedDate({startTimeLocal:date}) !== date || !change || typeof change !== 'object') continue;
+    const relevant = editFields.filter(k => Object.hasOwn(change, k));
+    if (!relevant.length) continue;
+    const row = rows.get(date) ?? {date};
+    for (const key of relevant) {
+      if (change[key] === '') delete row[key];
+      else if (typeof change[key] === 'string' || (key === 'miles' && Number.isFinite(change[key]))) row[key] = change[key];
+    }
+    sanitizeExisting(row);
+    rows.set(date,row);
+  }
+  data.runs = [...rows.values()].sort((a,b)=>a.date.localeCompare(b.date));
   const encoded = JSON.stringify(data,null,2).replaceAll('<','\\u003c');
   return html.replace(RUN_BLOCK,(_,open,_old,close)=>`${open}\n${encoded}\n${close}`);
 }
@@ -254,12 +296,13 @@ async function fetchGarmin() {
   try { const a=JSON.parse(text); token=typeof a==='string' ? a : a.access_token ?? a.accessToken ?? a.token ?? a.jwt; }
   catch { token=text.replace(/^Bearer\s+/i,''); }
   if (!token) throw Error('Garmin token response was missing a token');
-  const headers = {Authorization:`Bearer ${token}`};
+  const headers = {Authorization:`Bearer ${token}`, Accept:'application/json'};
   const days = new Map();
   const seen = new Set();
-  const startDate = new Date(Date.now()-30*86400000).toISOString().slice(0,10);
-  for (let start=0;start<200;start+=100) {
-    const params = new URLSearchParams({start:String(start),limit:'100',startDate,activityType:'running',sortOrder:'desc',excludeChildren:'false'});
+  const listDeadline=Date.now()+90_000;
+  for (let start=0;;start+=100) {
+    if (Date.now()>listDeadline || start>=25_000) throw Error('Activity history listing exceeded this run’s safety bound');
+    const params = new URLSearchParams({start:String(start),limit:'100',sortOrder:'desc',excludeChildren:'false'});
     const r = await request(`/activitylist-service/activities/search/activities?${params}`,{headers});
     if (!r.ok) throw Error(`Garmin activity list: HTTP ${r.status}`);
     const result=await r.json();
@@ -268,7 +311,7 @@ async function fetchGarmin() {
       const type=a.activityType?.typeKey||'';
       if (!/run/i.test(type)||/multi_sport/i.test(type)) continue;
       const day=untrustedDate(a), id=a.activityId;
-      if (!day || day<FIRST_NEW_DAY || !Number.isSafeInteger(id)||id<=0||seen.has(id)) continue;
+      if (!day || !Number.isSafeInteger(id)||id<=0||seen.has(id)) continue;
       if (!Number.isFinite(a.distance)||a.distance<=0||!Number.isFinite(a.duration)||a.duration<=0) continue;
       seen.add(id);
       if (!days.has(day)) days.set(day,[]);
@@ -278,11 +321,12 @@ async function fetchGarmin() {
   }
   return {days,async fill(activity) {
     const r=await request(`/download-service/files/activity/${activity.id}`,{headers});
-    if (r.status===429) throw Error('Garmin rate limited this sync; calendar left unchanged');
-    if (!r.ok) return false;
+    if (r.status===429) return 'rate-limit';
+    if (r.status===404 || r.status===410) return 'absent';
+    if (!r.ok) throw Error(`Garmin activity file: HTTP ${r.status}`);
     try { activity.laps=readFit(fitBytes(await r.arrayBuffer())); }
-    catch { return false; } // do not print user data from FIT errors
-    return activity.laps.length>0;
+    catch { return 'unreadable'; } // do not print Garmin data from FIT errors
+    return activity.laps.length ? 'ok' : 'absent';
   }};
 }
 async function main() {
@@ -291,30 +335,68 @@ async function main() {
     if (args.length!==4) throw Error('Expected --fixture JSON HTML OUTPUT');
     const fixture=JSON.parse(await readFile(args[1],'utf8'));
     const html=await readFile(args[2],'utf8');
-    const entries=fixture.map(({date,activities})=>makeEntry(date,activities)).filter(Boolean);
-    await writeFile(args[3],patchCalendar(html,entries));
+    const days=Array.isArray(fixture)?fixture:fixture.days;
+    const entries=days.map(({date,activities})=>makeEntry(date,activities)).filter(Boolean);
+    await writeFile(args[3],patchCalendar(html,entries,fixture.edits));
     return;
   }
-  if (args.length) throw Error('Unsupported arguments');
+  const reviewFile = args[0]==='--review-history' && args.length===2 ? args[1] : '';
+  if (args.length && !reviewFile) throw Error('Unsupported arguments');
+  if (reviewFile && (process.env.GITHUB_ACTIONS || process.env.CI)) throw Error('The candidate review is local only; never run it in CI');
+  if (reviewFile && (!isAbsolute(reviewFile) || !relative(resolve('.'),resolve(reviewFile)).startsWith('../'))) {
+    throw Error('Choose an absolute review output path outside this repository');
+  }
   const html=await readFile('index.html','utf8');
   const match=html.match(RUN_BLOCK);
   if (!match) throw Error('Calendar JSON not found');
-  const known=new Set(JSON.parse(match[2]).runs.map(x=>x.date));
+  const known=new Map(JSON.parse(match[2]).runs.map(x=>[x.date,x]));
+  let edits;
+  try { edits=JSON.parse(await readFile('data/edits.json','utf8')); }
+  catch (e) { if(e.code!=='ENOENT') throw Error('Calendar edits could not be read'); }
+  if (edits != null && (typeof edits !== 'object' || Array.isArray(edits))) throw Error('Calendar edits must be an object');
   const {days,fill}=await fetchGarmin();
-  const added=[];
-  let awaiting=0;
-  for (const [date,activities] of [...days.entries()].sort()) {
-    if (known.has(date)) continue;
-    let ok=true;
+  const added=[], candidates=[];
+  let awaiting=0, downloads=0, incomplete=0, rateLimited=false;
+  const toCheck=[...days.entries()].sort(([a],[b])=>b.localeCompare(a)).filter(([date,activities])=>{
+    const meters=activities.reduce((n,a)=>n+a.meters,0), row=known.get(date);
+    if (reviewFile) return date<FIRST_MARKED_DAY && meters <= LONG*MI+0.01 && !['track','workout','lift','pt','rest'].includes(row?.kind);
+    return !row || (row.kind==='easy' && Number(row.miles)>LONG && meters>LONG*MI+0.01 && !edits?.[date]?.kind);
+  });
+  const end=Date.now()+MAX_DOWNLOAD_WINDOW;
+  const lastFullDay=new Date(Date.now()-36*3600*1000).toISOString().slice(0,10);
+  for (const [i,[date,activities]] of toCheck.entries()) {
+    if (!reviewFile && (downloads+activities.length>MAX_DOWNLOADS || Date.now()>end)) { awaiting+=toCheck.length-i; break; }
+    let pending=false;
     for (const activity of activities) {
-      if (!(await fill(activity))) {ok=false; break;}
+      downloads++;
+      const outcome=await fill(activity);
+      if (outcome==='rate-limit') { rateLimited=true; break; }
+      if (outcome!=='ok') {
+        if (date>=lastFullDay && !reviewFile) { pending=true; break; } // retry fresh files tomorrow
+        activity.laps=[];
+        incomplete++;
+      }
     }
-    const entry=ok ? makeEntry(date,activities) : null;
-    if (!entry) {awaiting++;continue;}
-    added.push(entry);
+    if (rateLimited) { awaiting+=toCheck.length-i; break; }
+    if (pending) { awaiting++; continue; }
+    if (reviewFile) {
+      const marked=activities.some(a=>findReps(a.laps,{markedOnly:true}));
+      const possible=activities.flatMap(a=>findReps(a.laps)??[]);
+      if (!marked && possible.length>=3 && Math.max(...possible.map(b=>b.m))/Math.min(...possible.map(b=>b.m))<=1.5) {
+        candidates.push({date,proposedDescription:describeReps(possible).note});
+      }
+      continue;
+    }
+    const entry=makeEntry(date,activities);
+    if (entry) added.push(entry);
   }
-  const next=patchCalendar(html,added);
+  if (reviewFile) {
+    await writeFile(reviewFile,JSON.stringify({candidates,complete:!rateLimited,filesWithoutLaps:incomplete},null,2)+'\n',{flag:'wx',mode:0o600});
+    console.log(`Local review complete: ${candidates.length} candidate days${rateLimited?' (partial: Garmin rate limited)':''}`);
+    return;
+  }
+  const next=patchCalendar(html,added,edits);
   if (next!==html) await writeFile('index.html',next);
-  console.log(`Calendar: ${added.length} new days; ${awaiting} awaiting lap data`);
+  console.log(`Calendar: ${added.length} days added or upgraded; ${awaiting} still to check; ${incomplete} activity files lacked usable laps${rateLimited?' (Garmin rate limited this run)':''}`);
 }
 await main();
